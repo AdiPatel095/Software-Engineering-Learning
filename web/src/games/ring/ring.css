@@ -1,0 +1,71 @@
+/* Ring. The ring is a circle that fills the well; everything on it is sized from the ring's own width, so it
+   reads the same on a phone and on a desk. */
+
+.rng {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: space-evenly;
+  justify-items: center;
+  padding: 0.75rem 1rem;
+  outline: none;
+}
+
+/* ---------- the ring ---------- */
+.rng__zone { padding: 1.25rem; touch-action: none; }
+/* Room is left under the ring for the press (and, when markers are placed, their tray). */
+.rng__ring { position: relative; inline-size: min(100cqw - 5.5rem, 100cqh - 9rem, 40rem); aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 3px var(--rod); container-type: inline-size; }
+.rng--even .rng__ring { inline-size: min(100cqw - 5.5rem, 100cqh - 12.75rem, 40rem); }
+.rng[data-over] .rng__ring { inline-size: min(100cqw - 5.5rem, 100cqh - 4.5rem, 40rem); }
+.rng__ring > * { position: absolute; translate: -50% -50%; }
+
+.rng__key { --d: 4.7cqw; transition: background-color 180ms linear, box-shadow 180ms linear; }
+.rng__key::after { display: none; }
+/* A key that is not where it was. */
+.rng__key[data-moved] { box-shadow: 0 0 0 0.7cqw var(--well), 0 0 0 1.3cqw var(--ink); z-index: 1; }
+
+.rng__seat { --d: 9.8cqw; z-index: 2; transition: inset-inline-start 200ms var(--settle), inset-block-start 200ms var(--settle); }
+.rng__seat[data-kind='new'] { box-shadow: 0 0 0 0.9cqw var(--well), 0 0 0 1.6cqw var(--ink); z-index: 3; cursor: grab; }
+.rng__seat[data-kind='dead'] { background: var(--well); box-shadow: inset 0 0 0 2px var(--hot); color: var(--hot); }
+.rng__seat[data-kind='dead']::after { display: none; }
+.rng__marker { --d: 6.6cqw; z-index: 2; animation: rg-set 280ms var(--clack); }
+@keyframes rg-set { from { scale: 0.3; opacity: 0; } }
+
+.rng__held { font-size: 5.6cqw; transition: inset-inline-start 200ms var(--settle), inset-block-start 200ms var(--settle); }
+
+.rng__ring > .rng__mid { inset: 24%; translate: none; display: grid; place-content: center; justify-items: center; gap: 1.5cqw; text-align: center; pointer-events: none; }
+.rng__mid .readout .t-figure { font-size: 15cqw; }
+.rng__mid .t-label { font-size: max(0.6875rem, 3.7cqw); }
+.rng__apart { display: flex; align-items: baseline; justify-content: center; gap: 1.5cqw; }
+.rng__apart .t-figure { font-size: 6.5cqw; }
+
+/* ---------- markers to place, and what to press ---------- */
+.rng__tray { display: flex; justify-content: center; gap: 0.5rem; transition: opacity 240ms linear; }
+/* The tray keeps its place before the server goes down, so the ring does not jump when it appears. */
+.rng__tray[data-off] { opacity: 0; pointer-events: none; }
+.rng__hand { display: flex; align-items: center; gap: 0.25rem; min-block-size: 2.75rem; padding: 0 0.625rem 0 0.375rem; border-radius: 1.375rem; }
+.rng__hand[data-held] { box-shadow: inset 0 0 0 2px var(--ink); }
+.rng__hand > .bead { --d: 2rem; margin-inline-end: 0.125rem; }
+.rng__hand > i.bead { --d: 0.875rem; margin: 0; }
+.rng__hand > i.bead::after { display: none; }
+.rng__keys { display: flex; justify-content: center; min-block-size: 3rem; }
+
+/* ---------- the old way: rods of keys ---------- */
+.rng--table > * { inline-size: min(100%, 30rem); }
+.rng__table { display: grid; gap: 0.5rem; }
+.rng__rods { --row: min(3.25rem, 10cqh); position: relative; block-size: calc(var(--rows) * var(--row)); }
+.rng__rod { position: absolute; inset-inline: 0; inset-block-start: calc(var(--r) * var(--row)); block-size: var(--row); display: flex; align-items: center; transition: opacity 300ms linear; }
+.rng__rod::after { content: ''; position: absolute; inset-inline: 2.25rem 0; inset-block-start: 50%; block-size: 3px; translate: 0 -50%; border-radius: 2px; background: var(--rod); }
+.rng__rod[data-off] { opacity: 0; }
+.rng__rod .t-head { font-size: 1.375rem; }
+.rng__k {
+  --d: min(2.25rem, calc(var(--row) - 0.625rem));
+  position: absolute;
+  inset-inline-start: calc(2.75rem + var(--col) * (var(--d) + 0.5rem));
+  inset-block-start: calc(var(--r) * var(--row) + var(--row) / 2);
+  translate: 0 -50%;
+  transition: inset-inline-start 520ms var(--clack), inset-block-start 520ms var(--clack), background-color 300ms linear, box-shadow 300ms linear;
+  /* Keys change rods one after another. */
+  transition-delay: calc(var(--n) * 55ms);
+}
+.rng__k[data-moved] { box-shadow: 0 0 0 2px var(--well), 0 0 0 4px var(--ink); }

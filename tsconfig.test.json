@@ -1,0 +1,11 @@
+{
+  // The strict check of the tests and the fixture tool, with the code they test. Node runs them as they are.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": false,
+    "outDir": null
+  },
+  "include": ["web/src", "engine", "tests", "tools/fixtures.ts"]
+}

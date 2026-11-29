@@ -1,0 +1,202 @@
+/* Shorten. Shared state on top (the database, and the counter with the numbers it has handed out), the
+   three servers under it, the links arriving along the last rod, then what happened and the three ways. */
+
+.shn {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.875rem 1rem;
+  overflow-y: auto;
+  outline: none;
+}
+.shn > * { flex: none; }
+
+/* The three servers take their colors from the value ramp. */
+.shn [data-who='0'] { --t: 0.1; }
+.shn [data-who='1'] { --t: 0.5; }
+.shn [data-who='2'] { --t: 0.9; }
+.shn [data-who] { --fill: oklch(calc(0.93 - 0.29 * var(--t)) calc(0.105 + 0.085 * var(--t)) calc(100 - 150 * var(--t))); }
+
+/* Text blocks and rows of pieces stay within 44rem on a wide well. */
+.shn__shared, .shn__servers, .shn__browsers, .shn__arrive, .shn__words, .shn__web, .shn__said, .shn__code, .shn__slide {
+  inline-size: 100%;
+  max-inline-size: 44rem;
+  align-self: center;
+}
+
+/* ---------- shared state ---------- */
+
+.shn__shared { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.75rem; align-items: end; }
+.shn__place { display: grid; justify-items: center; gap: 0.25rem; }
+.shn__thing { --d: 2.5rem; position: relative; }
+.shn__thing[data-as='db'] { --fill: var(--ink-2); }
+.shn__thing[data-as='counter'] { --fill: var(--hue); }
+.shn__thing[data-state='dim'] { --fill: var(--rod); color: var(--ink-2); }
+
+/* The ring a trip makes where it lands. */
+.shn__pulse {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  pointer-events: none;
+  scale: 1.6;
+  opacity: 0;
+  animation: shn-pulse 500ms var(--settle);
+}
+.shn__pulse[data-hot] { border-color: var(--hot); }
+@keyframes shn-pulse {
+  from { scale: 1; opacity: 1; }
+  to { scale: 1.6; opacity: 0; }
+}
+
+.shn__handed { display: grid; gap: 0.25rem; min-inline-size: 0; }
+.shn__line { position: relative; display: flex; align-items: center; gap: 0.25rem; min-block-size: 2.5rem; overflow: hidden; }
+.shn__line::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  block-size: 3px;
+  translate: 0 -50%;
+  border-radius: 2px;
+  background: var(--rod);
+}
+.shn__line > * { position: relative; }
+.shn__one { --d: 0.75rem; }
+.shn__one::after, .shn__link::after, .shn__char::after { display: none; }
+.shn__block {
+  flex: none;
+  display: grid;
+  place-items: center;
+  block-size: 1.25rem;
+  min-inline-size: 2rem;
+  padding: 0 0.5rem;
+  border-radius: 0.625rem;
+  background: var(--fill);
+  color: var(--well);
+  font-size: 0.8125rem;
+  font-weight: 820;
+  line-height: 1;
+}
+.shn__block[data-gone] { background: var(--rod); color: var(--ink-2); }
+
+/* ---------- servers and browsers ---------- */
+
+.shn__servers, .shn__browsers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.shn__server { display: grid; justify-items: center; gap: 0.25rem; }
+/* The held look grows the bead and rings it: room under it so the ring stays clear of the label. */
+.shn__face { --d: min(3rem, 12cqh); margin-block: 0.375rem; transition: opacity 160ms linear; }
+.shn__server:not([data-now]) .shn__face { opacity: 0.6; }
+.shn__left { display: flex; align-items: baseline; gap: 0.25rem; min-block-size: 1.25rem; }
+.shn__left .t-figure { font-size: 1.125rem; }
+.shn__left .t-label[data-hot] { color: var(--hot); }
+
+/* ---------- what arrives ---------- */
+
+.shn__arrive { display: grid; gap: 0.25rem; }
+.shn__queue {
+  --link: min(1.5rem, calc((100cqw - 2rem) / var(--n) - 0.25rem));
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  padding-block: 1.25rem 1.5rem;
+}
+.shn__queue::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(1.25rem + var(--link) / 2);
+  block-size: 3px;
+  translate: 0 -50%;
+  border-radius: 2px;
+  background: var(--rod);
+}
+.shn__queue li { position: relative; display: grid; justify-items: center; }
+/* The stretch the counter is down: a line under the beads. */
+.shn__queue li[data-down]::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(100% + 0.375rem);
+  block-size: 3px;
+  background: var(--hot);
+}
+.shn__link { --d: var(--link); transition: opacity 160ms linear, box-shadow 160ms linear; }
+.shn__link:not([data-now], [data-done], [data-lost]) { background: none; box-shadow: inset 0 0 0 2px var(--fill); }
+.shn__link[data-now] { box-shadow: 0 0 0 3px var(--well), 0 0 0 5px var(--ink); }
+.shn__link[data-done] { opacity: 0.55; }
+.shn__link[data-lost] { --fill: var(--hot); opacity: 1; }
+
+.shn__mark {
+  position: absolute;
+  inset-block-end: calc(100% + 0.125rem);
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+.shn__mark--under { inset-block-end: auto; inset-block-start: calc(100% + 0.625rem); color: var(--hot); }
+
+/* ---------- words ---------- */
+
+.shn__words { display: grid; gap: 0.125rem; min-block-size: 2.375rem; text-align: center; }
+.shn__said, .shn__news { font-size: 0.8125rem; line-height: 1.3; font-weight: 560; color: var(--ink-2); min-block-size: 1.0625rem; }
+.shn__said[data-hot], .shn__news[data-hot] { color: var(--hot); }
+.shn > .shn__said { text-align: center; }
+
+/* ---------- actions ---------- */
+
+.shn__ways { display: flex; gap: 0.5rem; justify-content: center; min-block-size: 3rem; }
+.shn__ways .press { flex: 1 1 0; min-inline-size: 0; padding-inline: 0.5rem; font-size: 0.875rem; }
+@container (min-width: 40rem) {
+  .shn__ways .press { flex: 0 1 12rem; }
+}
+.shn[data-mode='length'] > .press { align-self: center; }
+
+/* ---------- how long a code ---------- */
+
+.shn__code { display: flex; justify-content: center; gap: 0.25rem; }
+.shn__char { --d: min(2.5rem, calc((100cqw - 2rem) / var(--max) - 0.25rem)); }
+.shn__char[data-in] { --fill: var(--hue); }
+.shn__char:not([data-in]) { background: none; box-shadow: inset 0 0 0 2px var(--rod); color: var(--ink-3); }
+
+.shn__slide {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--max), minmax(0, 1fr));
+  align-items: end;
+  block-size: 4.25rem;
+  touch-action: none;
+  cursor: ew-resize;
+}
+.shn__slide::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 1.25rem;
+  block-size: 3px;
+  translate: 0 -50%;
+  border-radius: 2px;
+  background: var(--rod);
+}
+.shn__knob {
+  --d: 2.5rem;
+  --fill: var(--ink);
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: calc((var(--at) + 0.5) * 100% / var(--max));
+  translate: -50% 0;
+  transition: inset-inline-start 300ms var(--clack);
+  pointer-events: none;
+}
+.shn__stop { text-align: center; font-size: 0.8125rem; font-weight: 600; color: var(--ink-3); }
+.shn__stop[data-on] { color: var(--ink); font-weight: 820; }
+.shn__stop[data-tried] { color: var(--hot); }
+
+/* ---------- which redirect ---------- */
+
+.shn__web { display: grid; gap: 0.75rem; }
+.shn__counted { display: grid; gap: 0.25rem; }

@@ -1,0 +1,10 @@
+/target
+/dist
+/dist.next
+/node_modules
+/personal/
+*.db
+*.db-wal
+*.db-shm
+.DS_Store
+.confidential-terms.txt

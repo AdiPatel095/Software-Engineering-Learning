@@ -1,0 +1,56 @@
+/* Sprout. The stage is measured and the tree is placed in pixels: a bead's column is its place in sorted order. */
+
+.sp {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: 0.75rem;
+  outline: none;
+}
+.sp--keys { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.sp .readout .t-figure { font-size: clamp(2rem, 11cqw, 3.25rem); }
+
+.sp__stage { position: relative; min-block-size: 0; }
+
+.sp__branches { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.sp__branches line { stroke: var(--rod); stroke-width: 3px; stroke-linecap: round; animation: sp-grown 320ms linear; }
+@keyframes sp-grown { from { opacity: 0; } }
+
+/* The rod the unplanted beads wait on, in sorted order. */
+.sp__rod { position: absolute; inset-inline: 0; block-size: 3px; translate: 0 -50%; border-radius: 2px; background: var(--rod); transition: opacity 320ms linear; }
+.sp__rod[data-bare] { opacity: 0; }
+
+.sp__bead {
+  position: absolute;
+  translate: -50% -50%;
+  transition: left 300ms var(--settle), top 300ms var(--settle), inline-size 300ms var(--settle), block-size 300ms var(--settle), font-size 300ms var(--settle), box-shadow 180ms linear, background-color 260ms linear, scale 160ms var(--clack);
+}
+.sp__bead::before { content: ''; position: absolute; inset: 50%; inline-size: max(100%, 2.75rem); block-size: max(100%, 2.75rem); translate: -50% -50%; border-radius: 50%; }
+.sp__bead[disabled] { pointer-events: none; }
+/* On its way down. */
+.sp__bead[data-walking] { z-index: 3; box-shadow: 0 0 0 2px var(--well), 0 0 0 4.5px var(--ink); }
+/* The bead it is being compared with. */
+.sp__bead[data-met] { scale: 1.1; }
+
+/* Looking up: where the walk stands, and the bead it was looking for. */
+.sp__bead[data-on='walk'] { box-shadow: 0 0 0 3px var(--well), 0 0 0 6px var(--ink); scale: 1.1; z-index: 2; }
+.sp__bead[data-on='found'] { box-shadow: 0 0 0 3px var(--well), 0 0 0 6.5px var(--hue); scale: 1.18; z-index: 2; }
+
+.sp__bead[data-refused='0'] { animation: sp-no-a 300ms var(--settle); }
+.sp__bead[data-refused='1'] { animation: sp-no-b 300ms var(--settle); }
+@keyframes sp-no-a { 25% { translate: calc(-50% - 0.25rem) -50%; } 60% { translate: calc(-50% + 0.1875rem) -50%; } }
+@keyframes sp-no-b { 25% { translate: calc(-50% - 0.25rem) -50%; } 60% { translate: calc(-50% + 0.1875rem) -50%; } }
+
+/* What a lookup is after. */
+.sp__status { display: flex; justify-content: center; align-items: center; gap: 0.625rem; min-block-size: 2.5rem; }
+.sp__status[data-found] .t-head { color: var(--hue); }
+.sp__wanted { --d: 2.25rem; }
+
+.sp__keys { display: flex; justify-content: center; gap: 0.625rem; }
+.sp__keys .press { min-inline-size: 8rem; }
+.sp__keys .press[data-refused='0'] { animation: sp-no-c 300ms var(--settle); }
+.sp__keys .press[data-refused='1'] { animation: sp-no-d 300ms var(--settle); }
+@keyframes sp-no-c { 25% { translate: -0.25rem 0; } 60% { translate: 0.1875rem 0; } }
+@keyframes sp-no-d { 25% { translate: -0.25rem 0; } 60% { translate: 0.1875rem 0; } }

@@ -1,0 +1,83 @@
+/* Bucket. Dials are rods of beads, a day is a row of columns of requests, an attack is a time line of slots.
+   Sizes come from the well (cqw / cqh). */
+
+.bk {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: space-evenly;
+  justify-items: center;
+  padding: 0.875rem 1rem;
+}
+.bk > * { inline-size: min(100%, 36rem); }
+.bk .readout .t-figure { font-size: clamp(1.875rem, min(13cqw, 9cqh), 3.75rem); }
+
+/* ---------- a dial ---------- */
+.bk__dials { display: grid; gap: 0.25rem; }
+.bk__dial { display: grid; grid-template-columns: minmax(0, 1fr) 1.75rem; column-gap: 0.75rem; align-items: center; outline: none; border-radius: 0.75rem; }
+.bk__dial:focus-visible { box-shadow: 0 0 0 2px var(--ink); }
+.bk__dial > .t-label { grid-column: 1 / -1; }
+/* The pitch is read by the beads, so it is measured against this rod. */
+.bk__beads { --pitch: min(2.75rem, calc(100cqw / (var(--n) + 1.5))); container-type: inline-size; position: relative; block-size: min(2.75rem, 8cqh); min-block-size: 2.25rem; }
+.bk__beads::before { content: ''; position: absolute; inset-inline: 0; inset-block-start: 50%; block-size: 3px; translate: 0 -50%; border-radius: 2px; background: var(--rod); }
+.bk__knob { position: absolute; inset-block: 0; inline-size: var(--pitch); inset-inline-start: calc(100% - (var(--n) - var(--i)) * var(--pitch)); display: grid; place-items: center; touch-action: none; transition: inset-inline-start 420ms var(--clack); }
+.bk__knob[data-in] { inset-inline-start: calc(var(--i) * var(--pitch)); }
+.bk__knob .bead { --d: min(calc(var(--pitch) - 0.5rem), 7cqh); --fill: var(--rod-2); transition: background-color 200ms linear, scale 160ms var(--clack); }
+.bk__knob[data-in] .bead { --fill: var(--hue); }
+.bk__knob:active .bead { scale: 0.9; }
+.bk__value { font-size: 1.625rem; text-align: end; }
+
+/* ---------- a day ---------- */
+.bk__day { display: grid; gap: 0.375rem; }
+.bk__strip { display: grid; gap: 0.25rem; }
+.bk__head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; }
+.bk__head [data-hot] { color: var(--hot); font-weight: 760; }
+.bk__turns { display: grid; grid-template-columns: repeat(var(--turns), minmax(0, 1fr)); }
+.bk__turn { --dot: min(0.625rem, 1.2cqh); display: grid; justify-items: center; gap: 0.1875rem; }
+/* A column of requests stands on a short rod of its own. */
+.bk__dots { display: flex; flex-direction: column-reverse; gap: 2px; inline-size: 100%; align-items: center; block-size: calc(6 * var(--dot) + 10px + 5px); padding-block-end: 5px; box-shadow: inset 0 -3px 0 var(--rod); }
+.bk__dots i { inline-size: var(--dot); block-size: var(--dot); border-radius: 50%; background: var(--rod-2); transition: background-color 160ms linear; }
+.bk__dots i[data-state='pass'] { background: var(--hue); }
+.bk__dots i[data-state='no'], .bk__dots i[data-state='over'] { background: var(--hot); }
+.bk__dots i[data-state='stop'] { background: var(--rod); }
+.bk__had { font-size: 0.6875rem; color: var(--ink-2); min-block-size: 0.6875rem; }
+.bk__legend { text-align: center; color: var(--ink-3); }
+
+/* ---------- what to press ---------- */
+.bk__keys { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.25rem 0.5rem; min-block-size: 3rem; }
+.bk__say { font-weight: 760; --casl: 1; margin-inline-end: 0.5rem; }
+.bk__say[data-hot] { color: var(--hot); }
+
+/* ---------- an attack ---------- */
+.bk__rule { text-align: center; text-wrap: balance; }
+.bk__time { display: grid; gap: 0.25rem; }
+.bk__line { position: relative; display: grid; grid-template-columns: repeat(var(--slots), minmax(0, 1fr)); box-shadow: inset 0 -3px 0 var(--rod); }
+.bk__slot { --dot: min(0.875rem, 2.5cqh); position: relative; block-size: min(12rem, 32cqh); min-block-size: 5rem; border-radius: 0.75rem 0.75rem 0 0; }
+.bk__slot:active { background: var(--ground); }
+.bk__slot i {
+  position: absolute;
+  inset-inline-start: 50%;
+  /* Ten sit one on another; more than that crowd together to stay inside the slot. */
+  inset-block-end: calc(7px + var(--k) * min(var(--dot) + 2px, (100% - var(--dot) - 9px) / max(1, var(--of) - 1)));
+  inline-size: var(--dot);
+  block-size: var(--dot);
+  translate: -50% 0;
+  border-radius: 50%;
+  background: var(--ink);
+  transition: background-color 160ms linear, inset-block-end 200ms var(--settle);
+  animation: bk-drop 260ms var(--clack);
+}
+.bk__slot i[data-state='pass'] { background: var(--hue); }
+.bk__slot i[data-state='no'] { background: var(--hot); }
+@keyframes bk-drop { from { translate: -50% -1.5rem; opacity: 0; } }
+/* Where a fixed window starts counting again. */
+.bk__wall { position: absolute; inset-block: 0; inset-inline-start: calc(var(--at) / var(--slots) * 100%); inline-size: 3px; translate: -50% 0; border-radius: 2px; background: var(--rod); pointer-events: none; }
+.bk__clock { position: relative; block-size: 1.125rem; }
+.bk__clock span { position: absolute; inset-inline-start: calc(var(--at) / var(--slots) * 100%); translate: -50% 0; }
+.bk__clock span:first-child { translate: 0 0; }
+.bk__clock span:last-child { translate: -100% 0; }
+/* The minute in which the most got through. */
+.bk__worst { position: relative; block-size: 1.75rem; opacity: 0; transition: opacity 200ms linear; }
+.bk__worst[data-on] { opacity: 1; }
+.bk__worst i { position: absolute; inset-block-start: 0; inset-inline-start: calc(var(--from) / var(--slots) * 100%); inline-size: calc(var(--len) / var(--slots) * 100%); block-size: 4px; border-radius: 2px; background: var(--hue); transition: inset-inline-start 300ms var(--settle); }
+.bk__worst span { position: absolute; inset-block-start: 0.4375rem; inset-inline-start: calc((var(--from) + var(--len) / 2) / var(--slots) * 100%); translate: -50% 0; white-space: nowrap; color: var(--ink); transition: inset-inline-start 300ms var(--settle); }

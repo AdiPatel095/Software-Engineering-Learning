@@ -1,0 +1,524 @@
+[
+ {
+  "event": {
+   "type": "onboard",
+   "name": "A",
+   "level": "mid",
+   "mathComfort": "some",
+   "dailyMinutes": 60,
+   "self": {
+    "coding": 2
+   },
+   "clicked": [
+    "story"
+   ]
+  },
+  "valid": true
+ },
+ {
+  "event": {
+   "type": "onboard",
+   "name": "A",
+   "level": "mid",
+   "mathComfort": "some",
+   "dailyMinutes": 60,
+   "self": {
+    "coding": "2"
+   },
+   "clicked": [
+    "story"
+   ]
+  },
+  "valid": false
+ },
+ {
+  "event": {
+   "type": "onboard",
+   "name": "A",
+   "level": "mid",
+   "mathComfort": "some",
+   "dailyMinutes": 60,
+   "self": {},
+   "clicked": [
+    "nope"
+   ]
+  },
+  "valid": false
+ },
+ {
+  "event": {
+   "type": "onboard",
+   "name": "A",
+   "level": "mid",
+   "mathComfort": "some",
+   "dailyMinutes": 60,
+   "self": [],
+   "clicked": []
+  },
+  "valid": false
+ },
+ {
+  "event": {
+   "type": "settings"
+  },
+  "valid": true
+ },
+ {
+  "event": {
+   "type": "settings",
+   "name": null,
+   "dailyMinutes": 30
+  },
+  "valid": true
+ },
+ {
+  "event": {
+   "type": "settings",
+   "dailyMinutes": "30"
+  },
+  "valid": false
+ },
+ {
+  "event": {
+   "type": "target",
+   "target": {
+    "id": "t1",
+    "company": "google",
+    "role": "SWE",
+    "date": "2026-12-01",
+    "stage": "applied",
+    "notes": ""
+   }
+  },
+  "valid": true
+ },
+ {
+  "event": {
+   "type": "target",
+   "target": {
+    "id": "t1",
+    "company": "google",
+    "role": "SWE",
+    "date": null,
+    "stage": "applied",
+    "notes": ""
+   }
+  },
+  "valid": true
+ },
+ {
+  "event": {
+   "type": "target",
+   "target": {
+    "id": "t1",
+    "company": "google",
+    "role": "SWE",
+    "date": "2026-12-01",
+    "stage": "applied"
+   }
+  },
+  "valid": false
+ },
+ {
+  "event": {
+   "type": "target",
+   "target": "x"
+  },
+  "valid": false
+ },
+ {
+  "event": {
+   "type": "targetRemove",
+   "id": "t1"
+  },
+  "valid": true
+ },
+ {
+  "event": {
+   "type": "targetRemove"
+  },
+  "valid": false
+ },
+ {
+  "event": {
+   "type": "time",
+   "day": "2026-11-29",
+   "area": "coding",
+   "seconds": 60
+  },
+  "valid": true
+ },
+ {
+  "event": {
+   "type": "time",
+   "day": "2026-11-29",
+   "area": "coding",
+   "seconds": null
+  },
+  "valid": false
+ },
+ {
+  "event": {
+   "type": "lensShown",
+   "lens": "visual"
+  },
+  "valid": true
+ },
+ {
+  "event": {
+   "type": "lensShown",
+   "lens": "smell"
+  },
+  "valid": false
+ },
+ {
+  "event": {
+   "type": "lensClicked",
+   "lens": "math"
+  },
+  "valid": true
+ },
+ {
+  "event": {
+   "type": "answer",
+   "questionId": "q",
+   "correct": true,
+   "firstTry": true,
+   "lens": null,
+   "mode": "lesson",
+   "combo": 0
+  },
+  "valid": true
+ },
+ {
+  "event": {
+   "type": "answer",
+   "questionId": "q",
+   "correct": true,
+   "firstTry": true,
+   "lens": "story",
+   "mode": "lesson",
+   "combo": 0
+  },
+  "valid": true
+ },
+ {
+  "event": {
+   "type": "answer",
+   "questionId": "q",
+   "correct": 1,
+   "firstTry": true,
+   "lens": null,
+   "mode": "lesson",
+   "combo": 0
+  },
+  "valid": false
+ },
+ {
+  "event": {
+   "type": "answer",
+   "questionId": "q",
+   "correct": true,
+   "firstTry": true,
+   "lens": "x",
+   "mode": "lesson",
+   "combo": 0
+  },
+  "valid": false
+ },
+ {
+  "event": {
+   "type": "labSolved",
+   "conceptId": "c"
+  },
+  "valid": true
+ },
+ {
+  "event": {
+   "type": "brief",
+   "conceptId": "c",
+   "good": 2,
+   "total": 3
+  },
+  "valid": true
+ },
+ {
+  "event": {
+   "type": "conceptDone",
+   "conceptId": "c",
+   "title": "C",
+   "accuracy": 1
+  },
+  "valid": true
+ },
+ {
+  "event": {
+   "type": "bossDone",
+   "unitId": "u",
+   "title": "U",
+   "accuracy": 0.7
+  },
+  "valid": true
+ },
+ {
+  "event": {
+   "type": "bossDone",
+   "unitId": "u",
+   "title": "U"
+  },
+  "valid": false
+ },
+ {
+  "event": {
+   "type": "rehearse",
+   "id": "r",
+   "prompt": "p",
+   "hit": 3,
+   "total": 4,
+   "seconds": 50
+  },
+  "valid": true
+ },
+ {
+  "event": {
+   "type": "rehearse",
+   "id": "r",
+   "prompt": "p",
+   "hit": 3,
+   "total": 4,
+   "seconds": 50,
+   "concept": "c"
+  },
+  "valid": true
+ },
+ {
+  "event": {
+   "type": "rehearse",
+   "id": "r",
+   "prompt": "p",
+   "hit": 3,
+   "total": 4,
+   "seconds": 50,
+   "concept": 5
+  },
+  "valid": false
+ },
+ {
+  "event": {
+   "type": "play",
+   "game": "weigh",
+   "level": "n3",
+   "title": "Weigh in",
+   "concepts": [
+    "cd-big-o"
+   ],
+   "cost": 3,
+   "par": 3,
+   "stars": 3,
+   "seconds": 20,
+   "finished": false,
+   "score": 0.3
+  },
+  "valid": true
+ },
+ {
+  "event": {
+   "type": "play",
+   "game": "weigh",
+   "level": "n3",
+   "title": "Weigh in",
+   "concepts": [
+    "cd-big-o"
+   ],
+   "cost": 3,
+   "par": 3,
+   "stars": 3,
+   "seconds": 20,
+   "finished": false,
+   "score": 0.3,
+   "proves": true,
+   "call": 4
+  },
+  "valid": true
+ },
+ {
+  "event": {
+   "type": "play",
+   "game": "weigh",
+   "level": "n3",
+   "title": "Weigh in",
+   "concepts": [
+    "cd-big-o"
+   ],
+   "cost": 3,
+   "par": 3,
+   "stars": 3,
+   "seconds": 20,
+   "finished": false,
+   "score": 0.3,
+   "proves": null,
+   "call": null
+  },
+  "valid": true
+ },
+ {
+  "event": {
+   "type": "play",
+   "game": "weigh",
+   "level": "n3",
+   "title": "Weigh in",
+   "concepts": [
+    "a",
+    2
+   ],
+   "cost": 3,
+   "par": 3,
+   "stars": 3,
+   "seconds": 20,
+   "finished": false,
+   "score": 0.3
+  },
+  "valid": false
+ },
+ {
+  "event": {
+   "type": "play",
+   "game": "weigh",
+   "level": "n3",
+   "title": "Weigh in",
+   "concepts": [
+    "cd-big-o"
+   ],
+   "cost": 3,
+   "par": 3,
+   "stars": 3,
+   "seconds": 20,
+   "finished": "no",
+   "score": 0.3
+  },
+  "valid": false
+ },
+ {
+  "event": {
+   "type": "learn",
+   "concept": "c",
+   "title": "C",
+   "way": "recall",
+   "score": 0.8,
+   "seconds": 40
+  },
+  "valid": true
+ },
+ {
+  "event": {
+   "type": "learn",
+   "concept": "c",
+   "title": "C",
+   "way": "dance",
+   "score": 0.8,
+   "seconds": 40
+  },
+  "valid": false
+ },
+ {
+  "event": {
+   "type": "assess",
+   "skill": "coding",
+   "label": "Coding",
+   "level": 0.5,
+   "note": "n",
+   "source": "tutor"
+  },
+  "valid": true
+ },
+ {
+  "event": {
+   "type": "assess",
+   "skill": "coding",
+   "label": "Coding",
+   "level": 0.5,
+   "note": "n"
+  },
+  "valid": false
+ },
+ {
+  "event": {
+   "type": "baseline",
+   "version": "v",
+   "summary": "s",
+   "assessments": [
+    {
+     "skill": "coding",
+     "level": 0.4,
+     "note": "n"
+    }
+   ]
+  },
+  "valid": true
+ },
+ {
+  "event": {
+   "type": "baseline",
+   "version": "v",
+   "summary": "s",
+   "assessments": [
+    {
+     "skill": "coding",
+     "level": "0.4",
+     "note": "n"
+    }
+   ]
+  },
+  "valid": false
+ },
+ {
+  "event": {
+   "type": "baseline",
+   "version": "v",
+   "summary": "s",
+   "assessments": [
+    null
+   ]
+  },
+  "valid": false
+ },
+ {
+  "event": {
+   "type": "reset"
+  },
+  "valid": true
+ },
+ {
+  "event": {
+   "type": "nope"
+  },
+  "valid": false
+ },
+ {
+  "event": {
+   "type": "reset",
+   "extra": 1
+  },
+  "valid": true
+ },
+ {
+  "event": null,
+  "valid": false
+ },
+ {
+  "event": "reset",
+  "valid": false
+ },
+ {
+  "event": [
+   {
+    "type": "reset"
+   }
+  ],
+  "valid": false
+ },
+ {
+  "event": {},
+  "valid": false
+ }
+]

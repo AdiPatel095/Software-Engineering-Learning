@@ -1,0 +1,29 @@
+.speak { gap: 1.5rem; }
+.speak__head { display: grid; gap: 0.375rem; }
+
+.scripts { display: grid; gap: 1.5rem; }
+.scripts__unit { display: grid; gap: 0.25rem; }
+.scripts__unit h2 { color: var(--hue); }
+.script { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.125rem 0.875rem; align-items: center; inline-size: 100%; padding: 0.5rem 0; color: var(--ink); }
+.script .bead { grid-row: 1 / span 2; color: var(--well); }
+.script .bead[data-state='seat'] { color: var(--ink-3); }
+.script__prompt { font-weight: 650; line-height: 1.35; text-wrap: pretty; }
+.script__facts { grid-column: 2; display: flex; align-items: center; gap: 0.75rem; }
+.script__due { color: var(--hue); font-weight: 760; }
+
+/* ---------- saying one ---------- */
+.say { display: grid; align-content: start; gap: 0.5rem; max-inline-size: 48rem; margin-inline: auto; padding: calc(var(--top) + 0.5rem) 0 3rem; }
+.say__head { display: flex; align-items: center; gap: 0.25rem; padding: 0 0.5rem; }
+.say__body { display: grid; gap: 1.5rem; padding: 0.5rem var(--gutter) 0; }
+/* What the interviewer says: the largest thing on the screen. */
+.say__prompt { font-size: clamp(1.5rem, 6.2vw, 2.25rem); line-height: 1.18; font-weight: 830; --casl: 1; letter-spacing: -0.012em; text-wrap: balance; }
+.say__clock { display: grid; gap: 0.5rem; }
+.say__time { display: flex; align-items: baseline; gap: 0.5rem; }
+.say__time .t-figure { font-size: 2.25rem; }
+.say__keys { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.say__beats { display: grid; gap: 0.5rem; }
+.beat { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.875rem; align-items: center; inline-size: 100%; min-block-size: 3rem; padding: 0.375rem 0; color: var(--ink); line-height: 1.4; }
+.beat .bead { color: var(--well); transition: scale 200ms var(--clack); }
+.say__model { display: grid; gap: 0.75rem; max-inline-size: 64ch; }
+.say__model h3 { margin-block-start: 0.5rem; }
+.say__list { display: grid; gap: 0.375rem; padding-inline-start: 1.125rem; list-style: disc; color: var(--ink-2); }

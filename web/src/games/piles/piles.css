@@ -1,0 +1,59 @@
+/* Pile up. The board measures its stage and places every pile; these are what a pile looks like and how it
+   moves when the tree makes room. */
+
+.pl {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1rem 1rem;
+}
+.pl__stage { position: relative; inline-size: min(100%, 44rem); min-block-size: 0; }
+/* Par is out of reach: the figure counts what was wasted. */
+.pl[data-over] .readout .t-figure { color: var(--hot); }
+
+/* The rod from a pile up to the pile it was merged into. */
+.pl__rod {
+  position: absolute;
+  block-size: 3px;
+  translate: 0 -50%;
+  transform-origin: 0 50%;
+  border-radius: 2px;
+  background: var(--rod);
+  transition: left 360ms var(--settle), top 360ms var(--settle), inline-size 360ms var(--settle), rotate 360ms var(--settle);
+  animation: pl-rod 300ms linear;
+}
+@keyframes pl-rod { from { opacity: 0; } }
+
+.pl .pl__pile {
+  position: absolute;
+  translate: -50% -50%;
+  z-index: 1;
+  transition: left 360ms var(--settle), top 360ms var(--settle), scale 160ms var(--clack), background-color 240ms linear, color 240ms linear;
+  animation: pl-in 320ms var(--clack);
+}
+@keyframes pl-in { from { scale: 0.4; opacity: 0; } }
+/* The touch target is never smaller than a finger. */
+.pl .pl__pile::before { content: ''; position: absolute; inset: min(0px, calc((var(--d) - 2.75rem) / 2)); border-radius: 50%; }
+.pl .pl__pile[data-held] { z-index: 3; }
+/* A pile that is now part of a larger one: its color sinks into the well. */
+.pl .pl__pile[data-in] {
+  --fill: color-mix(in oklch, oklch(calc(0.93 - 0.29 * var(--t)) calc(0.105 + 0.085 * var(--t)) calc(100 - 150 * var(--t))) 34%, var(--well));
+  color: var(--ink-2);
+  z-index: 0;
+}
+
+/* What merging with the picked pile would move. */
+.pl__adds {
+  position: absolute;
+  inset-block-end: calc(100% + 0.25rem);
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  font-size: 0.9375rem;
+  color: var(--ink);
+  white-space: nowrap;
+  animation: pl-adds 160ms linear;
+}
+@keyframes pl-adds { from { opacity: 0; } }

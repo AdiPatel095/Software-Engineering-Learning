@@ -1,0 +1,58 @@
+.progress { gap: 2.25rem; }
+.progress__head { display: grid; gap: 0.375rem; }
+
+.lacks { display: grid; gap: 1.375rem; }
+.lack { display: grid; gap: 0.375rem; }
+.lack__line { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
+.lack__title { font-weight: 760; --casl: 1; font-size: 1.125rem; }
+.lack__said { max-inline-size: 62ch; text-wrap: pretty; }
+
+.targets { display: grid; gap: 1.75rem; }
+.target { display: grid; gap: 0.5rem; }
+.target__line { display: flex; align-items: baseline; gap: 0.75rem; }
+.target__ready { margin-inline-start: auto; font-size: 1.5rem; color: var(--hue); }
+.target__gaps { display: grid; gap: 0.25rem; margin-block-start: 0.25rem; }
+.target__gaps li { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 0.5rem; align-items: baseline; }
+.target__gaps li > span:nth-child(2) { font-weight: 650; }
+.target__dot { inline-size: 0.625rem; block-size: 0.625rem; border-radius: 50%; background: var(--hue); }
+
+/* Fourteen days: a stack of ten-minute beads per day, against the line of the daily goal. */
+.fortnight { display: grid; gap: 0.5rem; }
+.fortnight__days { --bead: min(1.125rem, calc((100vw - 2 * var(--gutter)) / 14 - 0.375rem)); display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); align-items: end; position: relative; padding-block-start: 0.25rem; }
+.fortnight__days::before { content: ''; position: absolute; inset-inline: 0; inset-block-end: calc(1.375rem + var(--goal) * (var(--bead) + 2px)); block-size: 2px; border-radius: 1px; background: var(--rod-2); }
+.fortnight__day { display: grid; justify-items: center; gap: 0.25rem; }
+.fortnight__stack { display: flex; flex-direction: column-reverse; gap: 2px; min-block-size: calc(var(--rows) * (var(--bead) + 2px)); justify-content: flex-start; position: relative; }
+.fortnight__stack::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 50%; inline-size: 3px; translate: -50% 0; border-radius: 2px; background: var(--rod); }
+.fortnight__stack i { position: relative; inline-size: var(--bead); block-size: var(--bead); border-radius: 50%; background: var(--ink-2); }
+.fortnight__stack i[data-met] { background: var(--t-projects); }
+.fortnight__day[data-today] .t-label { color: var(--ink); font-weight: 820; }
+
+.counts { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 1.25rem 1rem; }
+.count { display: grid; gap: 0.125rem; }
+.count .t-figure { font-size: 2.25rem; }
+
+.spent { display: grid; gap: 0.625rem; }
+.spent__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.125rem 0.75rem; align-items: baseline; }
+.spent__name { font-weight: 650; }
+.spent__row .tally { grid-column: 1 / -1; }
+
+/* How each way of learning has held up when its ideas came back. */
+.howlearn { display: grid; gap: 0.625rem; align-content: start; }
+.howlearn > p { max-inline-size: 62ch; }
+
+.timeline { display: grid; gap: 0.625rem; }
+.timeline ol { display: grid; gap: 0.5rem; }
+.timeline li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.75rem; align-items: baseline; }
+.timeline__dot { inline-size: 0.625rem; block-size: 0.625rem; border-radius: 50%; background: var(--rod-2); }
+.timeline li[data-kind='unit'] .timeline__dot, .timeline li[data-kind='lesson'] .timeline__dot { background: var(--t-coding); }
+.timeline li[data-kind='target'] .timeline__dot { background: var(--t-companies); }
+.timeline li[data-kind='rehearsal'] .timeline__dot { background: var(--t-behavioral); }
+.timeline li[data-kind='assessment'] .timeline__dot { background: var(--t-projects); }
+
+@media (min-width: 900px) {
+  .progress { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 4rem; padding-block-start: 3rem; }
+  .progress__head, .counts, .lacks { grid-column: 1 / -1; }
+  .lacks { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 4rem; }
+  .lacks > h2 { grid-column: 1 / -1; }
+  .fortnight__days { --bead: 1.25rem; }
+}

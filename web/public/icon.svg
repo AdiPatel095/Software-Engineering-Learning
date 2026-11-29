@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <clipPath id="corner">
+      <rect x="0" y="0" width="1024" height="1024" rx="230" ry="230"/>
+    </clipPath>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#262b7a"/>
+      <stop offset="1" stop-color="#171959"/>
+    </linearGradient>
+    <linearGradient id="cream" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbf7ea"/>
+      <stop offset="1" stop-color="#ebe5cf"/>
+    </linearGradient>
+    <linearGradient id="peak" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffa95e"/>
+      <stop offset="1" stop-color="#f58d38"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1024" height="1024" fill="url(#ground)" clip-path="url(#corner)"/>
+  <rect x="0" y="219" width="1024" height="34" fill="#4551a5" clip-path="url(#corner)"/>
+  <rect x="0" y="475" width="1024" height="34" fill="#4551a5" clip-path="url(#corner)"/>
+  <rect x="0" y="731" width="1024" height="34" fill="#4551a5" clip-path="url(#corner)"/>
+  <circle cx="476" cy="492" r="116" fill="url(#cream)" clip-path="url(#corner)"/>
+  <circle cx="476" cy="492" r="81.2" fill="none" stroke="#b6b2a4" stroke-width="9.28" clip-path="url(#corner)"/>
+  <circle cx="728" cy="492" r="116" fill="url(#cream)" clip-path="url(#corner)"/>
+  <circle cx="728" cy="492" r="81.2" fill="none" stroke="#b6b2a4" stroke-width="9.28" clip-path="url(#corner)"/>
+  <circle cx="224" cy="748" r="116" fill="url(#cream)" clip-path="url(#corner)"/>
+  <circle cx="224" cy="748" r="81.2" fill="none" stroke="#b6b2a4" stroke-width="9.28" clip-path="url(#corner)"/>
+  <circle cx="476" cy="748" r="116" fill="url(#cream)" clip-path="url(#corner)"/>
+  <circle cx="476" cy="748" r="81.2" fill="none" stroke="#b6b2a4" stroke-width="9.28" clip-path="url(#corner)"/>
+  <circle cx="728" cy="748" r="116" fill="url(#cream)" clip-path="url(#corner)"/>
+  <circle cx="728" cy="748" r="81.2" fill="none" stroke="#b6b2a4" stroke-width="9.28" clip-path="url(#corner)"/>
+  <circle cx="728" cy="236" r="116" fill="url(#peak)" clip-path="url(#corner)"/>
+  <circle cx="728" cy="236" r="81.2" fill="none" stroke="#c47234" stroke-width="9.28" clip-path="url(#corner)"/>
+</svg>

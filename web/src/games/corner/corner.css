@@ -1,0 +1,83 @@
+/* Corner to corner. Cells are sized from the well (cqw / cqh): the grid's cells sit where rods cross. */
+
+.cn {
+  --cell: min(5.5rem, calc((100cqw - 1.5rem) / var(--cols)), calc((100cqh - 13.5rem) / var(--rows)));
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  justify-items: center;
+  gap: 0.375rem;
+  padding: 1rem 0.75rem 0.875rem;
+  outline: none;
+}
+.cn .pick { inline-size: min(100%, 22rem); }
+.cn__status { text-align: center; }
+
+.cn__grid, .cn__table {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--cell));
+  grid-auto-rows: var(--cell);
+  align-self: center;
+  isolation: isolate;
+}
+
+/* A cell and the rods that leave it: to the right and down, where the next cell is open. */
+.cn__cell { position: relative; display: grid; place-items: center; }
+.cn__cell[data-right]::before, .cn__cell[data-down]::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: 50%;
+  border-radius: 2px;
+  background: var(--rod);
+  transition: background-color 200ms linear;
+}
+.cn__cell[data-right]::before { inline-size: 100%; block-size: 3px; translate: 0 -50%; }
+.cn__cell[data-down]::after { inline-size: 3px; block-size: 100%; translate: -50% 0; }
+.cn__cell[data-right='trail']::before, .cn__cell[data-down='trail']::after { background: var(--hue); }
+
+/* A blocked cell: the rods stop short of it. */
+.cn__block { place-self: center; inline-size: 34%; aspect-ratio: 1; border-radius: 28%; background: var(--rod); opacity: 0.55; }
+
+/* An empty cell is a ring; a ring that can be played is bone; a count fills it. */
+.cn .cn__spot {
+  --d: calc(var(--cell) * 0.7);
+  --ring: var(--rod-2);
+  z-index: 1;
+  font-size: calc(var(--d) * var(--fs, 0.46));
+  transition: background-color 220ms linear, box-shadow 220ms linear, scale 160ms var(--clack);
+}
+/* A touch anywhere in the cell counts for its bead. */
+.cn .cn__spot::before { content: ''; position: absolute; inset: calc((var(--d) - var(--cell)) / 2); }
+.cn .cn__spot:not([data-s='known']) { background: var(--well); box-shadow: inset 0 0 0 2px var(--ring); }
+.cn .cn__spot:not([data-s='known'])::after { display: none; }
+.cn .cn__spot[data-s='ready'] { --ring: var(--ink); }
+.cn .cn__spot[data-corner]:not([data-s='known']) { --ring: var(--hue); box-shadow: inset 0 0 0 3px var(--ring); }
+.cn .cn__spot[data-missing] { --ring: var(--hot); }
+.cn .cn__spot[data-s='known'] { animation: cn-land 360ms var(--clack) backwards; }
+.cn .cn__spot[data-s='known'][data-missing] { --fill: var(--hot); }
+@keyframes cn-land { from { scale: 0.4; } }
+
+/* The bead that walks a route. */
+.cn__walker {
+  --d: calc(var(--cell) * 0.5);
+  position: absolute;
+  z-index: 2;
+  inset-inline-start: calc((var(--c) + 0.5) * var(--cell));
+  inset-block-start: calc((var(--r) + 0.5) * var(--cell));
+  translate: -50% -50%;
+  transition: inset-inline-start 280ms var(--clack), inset-block-start 280ms var(--clack);
+  pointer-events: none;
+}
+
+/* ---------- two words ---------- */
+.cn--words { --cell: min(4.75rem, calc((100cqw - 1.5rem) / var(--cols)), calc((100cqh - 8rem) / var(--rows))); grid-template-rows: auto minmax(0, 1fr); }
+.cn__table { place-items: center; }
+.cn__letter { color: var(--ink-3); font-size: calc(var(--cell) * 0.42); transition: color 200ms linear, scale 200ms var(--clack); }
+.cn__letter[data-lit='in'] { color: var(--ink-2); }
+.cn__letter[data-lit='on'] { color: var(--hue); scale: 1.25; }
+.cn--words .cn__spot[data-state='dim'] { --fill: var(--rod); color: var(--ink-2); animation: none; }
+.cn--words .cn__spot[data-near] { outline: 2px solid var(--rod-2); outline-offset: 2px; }
+.cn--words .cn__spot[data-held] { box-shadow: inset 0 0 0 3px var(--hue); scale: 1.08; }

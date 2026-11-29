@@ -1,0 +1,50 @@
+/* Rings. The floor is a grid of cells sized from the well; walls are lines between cells, rooms are beads. */
+
+.rg {
+  --cell: min(7rem, calc((100cqw - 2.25rem) / var(--cols)), calc((100cqh - 8rem) / var(--rows)));
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto;
+  align-content: space-evenly;
+  justify-items: center;
+  padding: 0.75rem;
+}
+
+.rg__floor { position: relative; inline-size: calc(var(--cell) * var(--cols)); block-size: calc(var(--cell) * var(--rows)); }
+
+.rg__walls { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; pointer-events: none; }
+.rg__walls line { stroke: var(--rod-2); stroke-width: max(3px, 0.1875rem); stroke-linecap: round; vector-effect: non-scaling-stroke; }
+/* The way in: a rod through the doorway to the door's bead. */
+.rg__walls .rg__way { stroke: var(--rod); }
+
+.rg__room {
+  position: absolute;
+  inset-inline-start: calc(var(--c) * var(--cell));
+  inset-block-start: calc(var(--r) * var(--cell));
+  inline-size: var(--cell);
+  block-size: var(--cell);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.rg__bead { --d: calc(var(--cell) * 0.68); transition: background-color 260ms linear, box-shadow 200ms linear, scale 160ms var(--clack); }
+/* A room that cannot be numbered yet is a faint seat; one beside a numbered room is a clear one. */
+.rg__bead[data-state='seat'] { box-shadow: inset 0 0 0 2px var(--rod); opacity: 0.55; }
+.rg__room[data-open] .rg__bead[data-state='seat'] { box-shadow: inset 0 0 0 2.5px var(--ink-3); opacity: 1; }
+.rg__room:active .rg__bead { scale: 0.9; }
+
+/* A label lands with a clack. */
+.rg__bead[data-fresh] { animation: rg-land 340ms var(--clack); }
+@keyframes rg-land { from { scale: 0.5; } }
+
+/* Too high: hot, and ringed so that it cannot be taken for a number on the ramp. */
+.rg__bead[data-state='hot'] { box-shadow: 0 0 0 2px var(--well), 0 0 0 4.5px var(--hot); animation: rg-sour 380ms var(--settle); }
+@keyframes rg-sour { 30% { scale: 1.14; } }
+
+/* A tap that cannot label anything: the room shakes its head. Two names, so that a second refusal plays again. */
+.rg__room[data-refused='0'] { animation: rg-no-a 300ms var(--settle); }
+.rg__room[data-refused='1'] { animation: rg-no-b 300ms var(--settle); }
+@keyframes rg-no-a { 25% { translate: -0.25rem 0; } 60% { translate: 0.1875rem 0; } }
+@keyframes rg-no-b { 25% { translate: -0.25rem 0; } 60% { translate: 0.1875rem 0; } }

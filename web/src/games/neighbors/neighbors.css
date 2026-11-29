@@ -1,0 +1,28 @@
+/* Neighbors. One rod across the well; each bead has a seat a cell wide and is as large as its value. */
+
+.nb {
+  --cell: min(max(4.25rem, 10cqh), calc((100cqw - 1.5rem) / var(--n)));
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto;
+  align-content: space-evenly;
+  justify-items: center;
+  padding: 1rem 0.75rem;
+}
+.nb__rod { position: relative; inline-size: calc(var(--cell) * var(--n)); block-size: calc(var(--cell) * 1.1); }
+.nb__rod::before { content: ''; position: absolute; inset-inline: -0.5rem; inset-block-start: 50%; block-size: 3px; translate: 0 -50%; border-radius: 2px; background: var(--rod); }
+
+.nb__bead {
+  --d: calc(var(--cell) * (0.46 + 0.5 * var(--t)));
+  position: absolute;
+  inset-block-start: 50%;
+  /* The middle of its seat. */
+  inset-inline-start: calc(var(--cell) * (var(--at) + 0.5));
+  translate: calc(-50% + var(--dx)) -50%;
+  transition: inset-inline-start 300ms var(--clack), scale 160ms var(--clack);
+  touch-action: none;
+  cursor: grab;
+}
+.nb__bead[data-drag] { transition: scale 160ms var(--clack); cursor: grabbing; }
+button.nb__bead:active { scale: 1.08; }

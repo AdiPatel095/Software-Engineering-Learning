@@ -1,0 +1,67 @@
+/* Gather. A square plane; points, centers and threads are placed in hundredths of its side. */
+
+.km {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto auto;
+  align-content: space-evenly;
+  justify-items: center;
+  padding: 0.875rem 1rem;
+}
+.km[data-choice] { grid-template-rows: auto auto auto auto; }
+
+.km__plot {
+  position: relative;
+  inline-size: min(100cqw - 2rem, 100cqh - 13.5rem);
+  aspect-ratio: 1;
+  container-type: size;
+}
+.km[data-choice] .km__plot { inline-size: min(100cqw - 2rem, 100cqh - 20.5rem); }
+
+.km__threads { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; animation: km-threads 260ms linear 240ms backwards; }
+.km__threads line { vector-effect: non-scaling-stroke; stroke-width: 1.5px; stroke-opacity: 0.4; stroke-linecap: round; }
+@keyframes km-threads { from { opacity: 0; } }
+
+.km__point,
+.km__center {
+  position: absolute;
+  inset-inline-start: calc(var(--x) * 1%);
+  inset-block-start: calc(var(--y) * 1%);
+  translate: -50% -50%;
+}
+.km__point { --d: clamp(0.5625rem, 2.7cqw, 1.25rem); transition: background-color 220ms linear; }
+.km__point::after { display: none; }
+
+/* A center: a larger bead in its color, ringed so it reads against its own points. */
+.km__center {
+  --d: clamp(1.5rem, 7cqw, 2.75rem);
+  box-shadow: 0 0 0 0.1875rem var(--well), 0 0 0 0.3125rem var(--ink);
+  touch-action: none;
+  cursor: grab;
+  z-index: 2;
+  transition: inset-inline-start 520ms var(--clack), inset-block-start 520ms var(--clack), scale 160ms var(--clack);
+}
+.km__center::before { content: ''; position: absolute; inset: -0.75rem; border-radius: 50%; }
+/* While it is being placed it follows the finger at once. */
+.km__center:not([data-set]) { transition: scale 160ms var(--clack); }
+.km__center[data-set] { cursor: default; }
+
+/* How many centers: an upright for each count, its bead as high as the best total that count can reach. */
+.km__counts { display: flex; justify-content: center; gap: 0.25rem; inline-size: min(100%, 26rem); }
+.km__count { flex: 1; display: grid; justify-items: center; gap: 0.125rem; padding: 0.25rem 0; border-radius: 0.75rem; color: var(--ink-3); }
+.km__count .t-figure { font-size: 1rem; }
+.km__count .t-label { color: inherit; }
+.km__upright { position: relative; inline-size: 1.25rem; block-size: 3rem; }
+.km__upright::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 50%; inline-size: 3px; translate: -50% 0; border-radius: 2px; background: var(--rod); }
+.km__upright .bead { --d: 1rem; --fill: var(--rod-2); position: absolute; inset-inline-start: 50%; inset-block-end: calc(var(--h) * (100% - 1rem)); translate: -50% 0; }
+.km__count[aria-selected='true'] { color: var(--ink); }
+.km__count[aria-selected='true'] .bead { --fill: var(--hue); }
+.km__count[aria-selected='true'] .t-label { font-weight: 820; }
+
+.km__keys { display: flex; justify-content: center; gap: 0.5rem; }
+
+/* Once the run is over the presses leave, and the plane takes their room. */
+.km[data-over] .km__keys { display: none; }
+.km[data-over] .km__plot { inline-size: min(100cqw - 2rem, 100cqh - 9.5rem); }
+.km[data-over][data-choice] .km__plot { inline-size: min(100cqw - 2rem, 100cqh - 16.5rem); }

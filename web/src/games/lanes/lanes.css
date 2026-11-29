@@ -1,0 +1,80 @@
+/* Lanes. One rod per server; a bead is as wide as the work left in it. Sizes come from the well (cqw / cqh):
+   --u is one unit of work on a bead's width. */
+
+.ln {
+  --u: clamp(0.3rem, min(1.3cqw, 1.05cqh), 0.56rem);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto auto;
+  align-content: space-evenly;
+  justify-items: center;
+  padding: 1rem;
+  outline: none;
+}
+
+/* ---------- the door: the request at hand, and the rule that places it ---------- */
+.ln__door { display: grid; justify-items: center; gap: 0.5rem; }
+.ln__ask { display: grid; place-items: center; block-size: calc(11 * var(--u)); }
+.ln__job { --d: calc((5 + var(--w)) * var(--u)); }
+.ln__job--asked { animation: ln-arrive 360ms var(--clack); }
+@keyframes ln-arrive { from { translate: 0 -1.75rem; opacity: 0; } }
+.ln__rule { font-weight: 600; color: var(--ink-2); }
+.ln__rule .t-figure { font-size: 1.25rem; color: var(--ink); margin-inline-start: 0.125rem; }
+
+/* The ring: lanes are the dark beads, colors the small ones, and the request at hand the large one. */
+.ln__ring { position: relative; inline-size: min(13rem, 52cqw, 26cqh); aspect-ratio: 1; margin: 0.875rem 1.25rem; border-radius: 50%; box-shadow: inset 0 0 0 3px var(--rod); }
+.ln__ring > * { position: absolute; translate: -50% -50%; }
+.ln__mark { --d: 2.125rem; color: var(--ink); z-index: 1; }
+.ln__mark[data-down] { background: var(--well); box-shadow: inset 0 0 0 2px var(--hot); color: var(--hot); }
+.ln__key { --d: 0.875rem; transition: inline-size 260ms var(--clack), block-size 260ms var(--clack); }
+.ln__key::after { display: none; }
+.ln__key[data-now] { --d: 2.375rem; z-index: 2; box-shadow: 0 0 0 3px var(--well), 0 0 0 5px var(--ink); }
+
+/* ---------- the lanes ---------- */
+.ln__lanes { display: grid; gap: 0.25rem; inline-size: min(100%, 44rem); }
+.ln__heads, .ln__lane { display: grid; grid-template-columns: 4rem minmax(0, 1fr) 3rem; align-items: center; column-gap: 0.5rem; }
+.ln__heads > :last-child { grid-column: 3; justify-self: end; white-space: nowrap; }
+.ln[data-kind='mod'] .ln__lane, .ln[data-kind='ring'] .ln__lane { grid-template-columns: 4rem minmax(0, 1fr); min-block-size: 2.875rem; }
+.ln__lane { min-block-size: max(2.875rem, calc(11 * var(--u) + 0.5rem)); border-radius: 1rem; }
+.ln__lane:active .ln__rod::before { background: var(--rod-2); }
+.ln__name { display: grid; justify-items: start; line-height: 1.15; }
+.ln__name .t-head { font-size: 1.375rem; }
+
+/* A long queue runs off the far end of its rod; a bead that overshoots the server's end is left whole. */
+.ln__rod { position: relative; align-self: stretch; clip-path: inset(-1rem 0 -1rem -1rem); }
+.ln__rod::before { content: ''; position: absolute; inset-inline: 0; inset-block-start: 50%; block-size: 3px; translate: 0 -50%; border-radius: 2px; background: var(--rod); transition: background-color 200ms linear; }
+.ln__rod .ln__job {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: calc(var(--x) * var(--u));
+  translate: 0 -50%;
+  transition: inset-inline-start 380ms var(--clack), inline-size 300ms var(--settle), block-size 300ms var(--settle), font-size 300ms var(--settle), background-color 300ms linear;
+  animation: ln-in 400ms var(--clack);
+}
+.ln__rod .ln__job--done { animation: ln-done 320ms var(--roll) forwards; }
+@keyframes ln-in { from { translate: 7rem -50%; opacity: 0; } }
+@keyframes ln-done { to { scale: 0.2; opacity: 0; } }
+/* The turns a request had to wait, worn on the bead. */
+.ln__late { position: absolute; inset-block-start: -0.25rem; inset-inline-end: -0.375rem; display: grid; place-items: center; min-inline-size: 1.125rem; block-size: 1.125rem; border-radius: 0.5625rem; background: var(--hot); color: var(--well); font-size: 0.75rem; font-style: normal; font-weight: 860; z-index: 1; }
+.ln__work { font-size: 1.5rem; justify-self: end; min-inline-size: 1.25ch; text-align: end; }
+
+/* Sticky levels: a lane carries the colors that live on it. */
+.ln__rod--holds { display: flex; align-items: center; gap: 0.375rem; padding-inline-start: 0.25rem; }
+.ln__held { --d: min(2.25rem, calc((100cqw - 9rem) / 6)); animation: ln-in-held 400ms var(--clack); }
+.ln__held[data-hit='0'] { animation: ln-hit-a 360ms var(--clack); }
+.ln__held[data-hit='1'] { animation: ln-hit-b 360ms var(--clack); }
+.ln__held[data-moved] { box-shadow: 0 0 0 2px var(--well), 0 0 0 4px var(--hot); }
+.ln__held[data-lost] { --fill: var(--rod); color: var(--ink-2); }
+@keyframes ln-in-held { from { translate: 6rem 0; opacity: 0; } }
+@keyframes ln-hit-a { from { scale: 1.25; } }
+@keyframes ln-hit-b { from { scale: 1.25; } }
+
+.ln__lane[data-down] .ln__name { color: var(--hot); }
+.ln__lane[data-down] .ln__name .t-label { color: var(--hot); }
+.ln__lane[data-down] .ln__rod::before { background: none; border-block-start: 3px dotted var(--rod); block-size: 0; }
+/* A lane that turns a request away shakes its head. Two names, so that it plays every time. */
+.ln__lane[data-no='0'] { animation: ln-no-a 300ms var(--settle); }
+.ln__lane[data-no='1'] { animation: ln-no-b 300ms var(--settle); }
+@keyframes ln-no-a { 30% { translate: 0.5rem 0; } 65% { translate: -0.375rem 0; } }
+@keyframes ln-no-b { 30% { translate: 0.5rem 0; } 65% { translate: -0.375rem 0; } }

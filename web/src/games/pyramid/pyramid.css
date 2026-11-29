@@ -1,0 +1,51 @@
+/* Pyramid. The board measures its stage and places every piece itself, so the styles here are only what a
+   piece looks like and how it moves. */
+
+.py {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1rem 1rem;
+  outline: none;
+}
+.py__stage { position: relative; inline-size: min(100%, 42rem); min-block-size: 0; }
+
+/* The rods: parent to child in the pyramid, one through the row, one for the script. */
+.py__lines { position: absolute; inset: 0; overflow: visible; }
+.py__lines line { stroke: var(--rod); stroke-width: 3; stroke-linecap: round; transition: stroke 200ms linear; }
+.py__lines line[data-empty] { stroke-dasharray: 1 7; }
+.py__lines line[data-hot] { stroke: var(--hot); }
+
+/* An empty seat, and a seat's number in the array. */
+.py__seat { position: absolute; inline-size: var(--d); block-size: var(--d); translate: -50% -50%; border-radius: 50%; background: var(--well); box-shadow: inset 0 0 0 2px var(--rod); }
+.py__index { position: absolute; translate: -50% 0.125rem; font-size: 0.625rem; line-height: 1.2; font-weight: 600; color: var(--ink-3); font-feature-settings: 'tnum'; }
+
+/* A take waiting in the script: a ring for the bead that will leave. */
+.py__want { position: absolute; inline-size: var(--d); block-size: var(--d); translate: -50% -50%; border-radius: 50%; background: var(--well); box-shadow: inset 0 0 0 max(2px, calc(var(--d) * 0.08)) var(--rod-2); transition: left 320ms var(--clack), inline-size 320ms var(--settle), block-size 320ms var(--settle); }
+
+/* A bead, wherever it is: in the script, in the pyramid, or gone. */
+.py .py__bead {
+  position: absolute;
+  translate: -50% -50%;
+  z-index: 1;
+  transition: left 340ms var(--clack), top 340ms var(--clack), inline-size 340ms var(--settle), block-size 340ms var(--settle), font-size 340ms var(--settle), scale 160ms var(--clack);
+}
+/* The touch target is never smaller than a finger. */
+.py .py__bead::before { content: ''; position: absolute; inset: min(0px, calc((var(--d) - 2.75rem) / 2)); border-radius: 50%; }
+.py .py__bead[data-held] { z-index: 3; }
+.py .py__bead[data-no] { --fill: var(--hot); animation: py-no 380ms var(--settle); }
+@keyframes py-no {
+  30% { translate: calc(-50% - 0.375rem) -50%; }
+  65% { translate: calc(-50% + 0.25rem) -50%; }
+}
+
+/* The same bead in the array. */
+.py__copy { position: absolute; translate: -50% -50%; z-index: 1; pointer-events: none; transition: left 340ms var(--clack); animation: py-in 260ms var(--settle); }
+.py .py__copy[data-held] { scale: 1; box-shadow: 0 0 0 2px var(--well), 0 0 0 3.5px var(--ink); }
+@keyframes py-in { from { scale: 0.3; opacity: 0; } }
+
+.py__keys { display: flex; justify-content: center; gap: 0.5rem; min-block-size: 3rem; }
+.py__keys .press[data-kind='hue'] { min-inline-size: 9rem; }

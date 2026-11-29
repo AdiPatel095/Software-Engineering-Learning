@@ -1,0 +1,1310 @@
+{
+ "ideas": [
+  {
+   "id": "cd-big-o",
+   "source": "boolean hasCloseDuplicate(int[] nums) {\n  Arrays.sort(nums);                    // O(n log n)\n  Set<Integer> seen = new HashSet<>();  // up to n items: O(n) space\n  for (int x : nums) {                  // n iterations\n    if (!seen.add(x)) return true;      // O(1) average\n  }\n  return false;\n}\n// time O(n log n), extra space O(n)",
+   "writes": true
+  },
+  {
+   "id": "cd-amortized-recursion",
+   "source": "// O(n²): each += copies the whole result so far\nString slow(String s) {\n  String out = \"\";\n  for (int i = s.length() - 1; i >= 0; i--) out += s.charAt(i);\n  return out;\n}\n\n// O(n): amortized O(1) appends, one copy at the end\nString fast(String s) {\n  StringBuilder sb = new StringBuilder();\n  for (int i = s.length() - 1; i >= 0; i--) sb.append(s.charAt(i));\n  return sb.toString();\n}",
+   "writes": true
+  },
+  {
+   "id": "cd-process",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "cd-java-collections",
+   "source": "List<List<String>> groupAnagrams(String[] words) {\n  Map<String, List<String>> groups = new HashMap<>();\n  for (String w : words) {\n    char[] cs = w.toCharArray();\n    Arrays.sort(cs);\n    String key = new String(cs);\n    groups.computeIfAbsent(key, k -> new ArrayList<>()).add(w);\n  }\n  return new ArrayList<>(groups.values());\n}",
+   "writes": true
+  },
+  {
+   "id": "cd-java-pitfalls",
+   "source": "// BUG: compares Integer references, not values\nfor (char c : countA.keySet()) {\n  if (countA.get(c) != countB.get(c)) return false;  // fails when count > 127\n}\n\n// FIX\nfor (char c : countA.keySet()) {\n  if (!countA.get(c).equals(countB.get(c))) return false;\n}\n\n// FIX (simplest for lowercase letters)\nint[] counts = new int[26];\nfor (char c : a.toCharArray()) counts[c - 'a']++;\nfor (char c : b.toCharArray()) counts[c - 'a']--;",
+   "writes": false
+  },
+  {
+   "id": "cd-hashing",
+   "source": "int longestConsecutive(int[] nums) {\n  Set<Integer> set = new HashSet<>();\n  for (int x : nums) set.add(x);\n  int best = 0;\n  for (int x : set) {\n    if (set.contains(x - 1)) continue;     // not the start of a run\n    int len = 1;\n    while (set.contains(x + len)) len++;\n    best = Math.max(best, len);\n  }\n  return best;\n}",
+   "writes": true
+  },
+  {
+   "id": "cd-two-pointers",
+   "source": "int[] twoSumSorted(int[] nums, int target) {\n  int lo = 0, hi = nums.length - 1;\n  while (lo < hi) {\n    int sum = nums[lo] + nums[hi];\n    if (sum == target) return new int[]{lo, hi};\n    if (sum < target) lo++;    // nums[lo] is too small for any partner\n    else hi--;                 // nums[hi] is too big for any partner\n  }\n  return new int[0];\n}",
+   "writes": true
+  },
+  {
+   "id": "cd-sliding-window",
+   "source": "int lengthOfLongestSubstring(String s) {\n  Map<Character, Integer> count = new HashMap<>();\n  int left = 0, best = 0;\n  for (int right = 0; right < s.length(); right++) {\n    char c = s.charAt(right);\n    count.merge(c, 1, Integer::sum);\n    while (count.get(c) > 1) {               // invalid: shrink\n      count.merge(s.charAt(left), -1, Integer::sum);\n      left++;\n    }\n    best = Math.max(best, right - left + 1);  // valid here\n  }\n  return best;\n}",
+   "writes": true
+  },
+  {
+   "id": "cd-prefix-sums",
+   "source": "int subarraySum(int[] nums, int k) {\n  Map<Integer, Integer> seen = new HashMap<>();\n  seen.put(0, 1);                      // the empty prefix\n  int sum = 0, count = 0;\n  for (int x : nums) {\n    sum += x;\n    count += seen.getOrDefault(sum - k, 0);   // check first\n    seen.merge(sum, 1, Integer::sum);          // then record\n  }\n  return count;\n}",
+   "writes": true
+  },
+  {
+   "id": "cd-stack",
+   "source": "int[] dailyTemperatures(int[] t) {\n  int[] ans = new int[t.length];\n  Deque<Integer> stack = new ArrayDeque<>();  // indices, temps decreasing\n  for (int i = 0; i < t.length; i++) {\n    while (!stack.isEmpty() && t[stack.peek()] < t[i]) {\n      int j = stack.pop();\n      ans[j] = i - j;\n    }\n    stack.push(i);\n  }\n  return ans;   // indices left on the stack keep 0\n}",
+   "writes": true
+  },
+  {
+   "id": "cd-binary-search",
+   "source": "int minEatingSpeed(int[] piles, int h) {\n  int lo = 1, hi = 0;\n  for (int p : piles) hi = Math.max(hi, p);\n  while (lo < hi) {\n    int mid = lo + (hi - lo) / 2;\n    if (hoursAt(piles, mid) <= h) hi = mid;   // mid works: go left\n    else lo = mid + 1;                        // too slow: go right\n  }\n  return lo;\n}\n\nlong hoursAt(int[] piles, int k) {\n  long hours = 0;\n  for (int p : piles) hours += (p + k - 1) / k;   // ceil(p / k)\n  return hours;\n}",
+   "writes": true
+  },
+  {
+   "id": "cd-linked-list",
+   "source": "ListNode mergeTwoLists(ListNode a, ListNode b) {\n  ListNode dummy = new ListNode(0), tail = dummy;\n  while (a != null && b != null) {\n    if (a.val <= b.val) { tail.next = a; a = a.next; }\n    else { tail.next = b; b = b.next; }\n    tail = tail.next;\n  }\n  tail.next = (a != null) ? a : b;   // attach the leftover\n  return dummy.next;\n}",
+   "writes": true
+  },
+  {
+   "id": "cd-heap",
+   "source": "int findKthLargest(int[] nums, int k) {\n  PriorityQueue<Integer> heap = new PriorityQueue<>();   // min-heap\n  for (int x : nums) {\n    heap.offer(x);\n    if (heap.size() > k) heap.poll();   // evict the smallest\n  }\n  return heap.peek();                   // smallest of the k largest\n}\n\n// merge k sorted lists: heap ordered by node value\nPriorityQueue<ListNode> pq = new PriorityQueue<>((a, b) -> Integer.compare(a.val, b.val));\nfor (ListNode head : lists) if (head != null) pq.offer(head);",
+   "writes": true
+  },
+  {
+   "id": "cd-intervals",
+   "source": "int[][] merge(int[][] intervals) {\n  Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));\n  List<int[]> out = new ArrayList<>();\n  for (int[] cur : intervals) {\n    if (out.isEmpty() || out.get(out.size() - 1)[1] < cur[0]) {\n      out.add(cur);                              // gap: new block\n    } else {\n      int[] last = out.get(out.size() - 1);\n      last[1] = Math.max(last[1], cur[1]);       // overlap: extend\n    }\n  }\n  return out.toArray(new int[0][]);\n}",
+   "writes": true
+  },
+  {
+   "id": "cd-tree-traversal",
+   "source": "List<List<Integer>> levelOrder(TreeNode root) {\n  List<List<Integer>> out = new ArrayList<>();\n  if (root == null) return out;\n  Deque<TreeNode> q = new ArrayDeque<>();\n  q.offer(root);\n  while (!q.isEmpty()) {\n    int size = q.size();                 // freeze this level\n    List<Integer> level = new ArrayList<>();\n    for (int i = 0; i < size; i++) {\n      TreeNode n = q.poll();\n      level.add(n.val);\n      if (n.left != null) q.offer(n.left);\n      if (n.right != null) q.offer(n.right);\n    }\n    out.add(level);\n  }\n  return out;\n}\n\nTreeNode lca(TreeNode root, TreeNode p, TreeNode q) {\n  if (root == null || root == p || root == q) return root;\n  TreeNode l = lca(root.left, p, q), r = lca(root.right, p, q);\n  return (l != null && r != null) ? root : (l != null ? l : r);\n}",
+   "writes": true
+  },
+  {
+   "id": "cd-trie",
+   "source": "class Trie {\n  private static class Node { Node[] next = new Node[26]; boolean end; }\n  private final Node root = new Node();\n\n  void insert(String w) {\n    Node cur = root;\n    for (char c : w.toCharArray()) {\n      int i = c - 'a';\n      if (cur.next[i] == null) cur.next[i] = new Node();\n      cur = cur.next[i];\n    }\n    cur.end = true;\n  }\n  boolean search(String w) { Node n = walk(w); return n != null && n.end; }\n  boolean startsWith(String p) { return walk(p) != null; }\n\n  private Node walk(String s) {\n    Node cur = root;\n    for (char c : s.toCharArray()) {\n      cur = cur.next[c - 'a'];\n      if (cur == null) return null;\n    }\n    return cur;\n  }\n}",
+   "writes": true
+  },
+  {
+   "id": "cd-graph-traversal",
+   "source": "static final int[][] DIRS = {{1,0},{-1,0},{0,1},{0,-1}};\n\nint numIslands(char[][] g) {\n  int count = 0;\n  for (int r = 0; r < g.length; r++)\n    for (int c = 0; c < g[0].length; c++)\n      if (g[r][c] == '1') { count++; sink(g, r, c); }\n  return count;\n}\n\nvoid sink(char[][] g, int r, int c) {\n  if (r < 0 || c < 0 || r >= g.length || c >= g[0].length || g[r][c] != '1') return;\n  g[r][c] = '0';                         // mark before recursing\n  for (int[] d : DIRS) sink(g, r + d[0], c + d[1]);\n}",
+   "writes": false
+  },
+  {
+   "id": "cd-topo-sort",
+   "source": "boolean canFinish(int n, int[][] prereqs) {\n  List<List<Integer>> adj = new ArrayList<>();\n  for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n  int[] indeg = new int[n];\n  for (int[] p : prereqs) {          // p = [course, prereq]: prereq -> course\n    adj.get(p[1]).add(p[0]);\n    indeg[p[0]]++;\n  }\n  Deque<Integer> q = new ArrayDeque<>();\n  for (int i = 0; i < n; i++) if (indeg[i] == 0) q.offer(i);\n  int taken = 0;\n  while (!q.isEmpty()) {\n    int u = q.poll();\n    taken++;                         // Course Schedule II: append u to the order\n    for (int v : adj.get(u)) if (--indeg[v] == 0) q.offer(v);\n  }\n  return taken == n;                 // fewer means a cycle\n}",
+   "writes": true
+  },
+  {
+   "id": "cd-union-find",
+   "source": "int[] parent, rank;\nint find(int x) {\n  if (parent[x] != x) parent[x] = find(parent[x]);   // path compression\n  return parent[x];\n}\nboolean union(int a, int b) {\n  int ra = find(a), rb = find(b);\n  if (ra == rb) return false;                        // already connected\n  if (rank[ra] < rank[rb]) { int t = ra; ra = rb; rb = t; }\n  parent[rb] = ra;                                   // shorter under taller\n  if (rank[ra] == rank[rb]) rank[ra]++;\n  return true;\n}",
+   "writes": false
+  },
+  {
+   "id": "cd-dijkstra",
+   "source": "int[] dijkstra(List<List<int[]>> adj, int src) {    // adj[u] = {v, w}\n  int[] dist = new int[adj.size()];\n  Arrays.fill(dist, Integer.MAX_VALUE);\n  dist[src] = 0;\n  PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[1], b[1]));\n  pq.offer(new int[]{src, 0});\n  while (!pq.isEmpty()) {\n    int[] top = pq.poll();\n    int u = top[0], d = top[1];\n    if (d > dist[u]) continue;                         // stale entry\n    for (int[] e : adj.get(u)) {\n      int nd = d + e[1];\n      if (nd < dist[e[0]]) { dist[e[0]] = nd; pq.offer(new int[]{e[0], nd}); }\n    }\n  }\n  return dist;\n}",
+   "writes": true
+  },
+  {
+   "id": "cd-backtracking",
+   "source": "void combo(int[] c, int start, int remain, List<Integer> path, List<List<Integer>> out) {\n  if (remain == 0) { out.add(new ArrayList<>(path)); return; }\n  for (int i = start; i < c.length; i++) {\n    if (c[i] > remain) break;               // c is sorted: the rest are bigger\n    path.add(c[i]);\n    combo(c, i, remain - c[i], path, out);  // i, not i + 1: reuse allowed\n    path.remove(path.size() - 1);\n  }\n}",
+   "writes": true
+  },
+  {
+   "id": "cd-dp-1d",
+   "source": "int coinChange(int[] coins, int amount) {\n  int[] dp = new int[amount + 1];         // dp[x] = fewest coins to make x\n  Arrays.fill(dp, amount + 1);            // \"infinity\" that cannot overflow\n  dp[0] = 0;\n  for (int x = 1; x <= amount; x++)\n    for (int c : coins)\n      if (c <= x) dp[x] = Math.min(dp[x], dp[x - c] + 1);\n  return dp[amount] > amount ? -1 : dp[amount];\n}",
+   "writes": true
+  },
+  {
+   "id": "cd-dp-2d",
+   "source": "int minDistance(String a, String b) {\n  int m = a.length(), n = b.length();\n  int[][] dp = new int[m + 1][n + 1];        // dp[i][j]: edits a[0..i) -> b[0..j)\n  for (int i = 0; i <= m; i++) dp[i][0] = i; // delete everything\n  for (int j = 0; j <= n; j++) dp[0][j] = j; // insert everything\n  for (int i = 1; i <= m; i++)\n    for (int j = 1; j <= n; j++)\n      if (a.charAt(i - 1) == b.charAt(j - 1)) dp[i][j] = dp[i - 1][j - 1];\n      else dp[i][j] = 1 + Math.min(dp[i - 1][j - 1],             // replace\n                          Math.min(dp[i - 1][j], dp[i][j - 1]));  // delete, insert\n  return dp[m][n];\n}",
+   "writes": true
+  },
+  {
+   "id": "cd-dp-knapsack",
+   "source": "int lengthOfLIS(int[] a) {\n  int[] dp = new int[a.length];         // dp[i] = LIS ending exactly at i\n  int best = 0;\n  for (int i = 0; i < a.length; i++) {\n    dp[i] = 1;\n    for (int j = 0; j < i; j++)\n      if (a[j] < a[i]) dp[i] = Math.max(dp[i], dp[j] + 1);\n    best = Math.max(best, dp[i]);        // answer is the max, not dp[n-1]\n  }\n  return best;\n}",
+   "writes": true
+  },
+  {
+   "id": "cd-greedy",
+   "source": "boolean canJump(int[] nums) {\n  int reach = 0;\n  for (int i = 0; i < nums.length; i++) {\n    if (i > reach) return false;            // cannot even stand here\n    reach = Math.max(reach, i + nums[i]);\n  }\n  return true;\n}\n\nint canCompleteCircuit(int[] gas, int[] cost) {\n  int total = 0, tank = 0, start = 0;\n  for (int i = 0; i < gas.length; i++) {\n    int diff = gas[i] - cost[i];\n    total += diff;\n    tank += diff;\n    if (tank < 0) { start = i + 1; tank = 0; }   // no start in [start, i] works\n  }\n  return total >= 0 ? start : -1;\n}",
+   "writes": true
+  },
+  {
+   "id": "cd-stateful-design",
+   "source": "class TimeMap {\n  private final Map<String, TreeMap<Integer, String>> data = new HashMap<>();\n\n  void set(String k, String v, int t) {\n    data.computeIfAbsent(k, x -> new TreeMap<>()).put(t, v);\n  }\n  String get(String k, int t) {\n    TreeMap<Integer, String> versions = data.get(k);\n    if (versions == null) return \"\";\n    Map.Entry<Integer, String> e = versions.floorEntry(t);   // largest ts <= t\n    return e == null ? \"\" : e.getValue();\n  }\n}\n// tests: set k v1@1, v2@4 -> get(k,3)=\"v1\", get(k,5)=\"v2\", get(k,0)=\"\"",
+   "writes": true
+  },
+  {
+   "id": "cd-in-memory-db",
+   "source": "// regression tests, kept and rerun after every new stage\ndb.set(\"a\", 1); db.begin(); db.set(\"a\", 2); db.rollback();\ncheck(db.get(\"a\") == 1);                       // rollback restores\ndb.begin(); db.set(\"b\", 5); db.begin(); db.delete(\"b\"); db.rollback();\ncheck(db.get(\"b\") == 5); db.commit();          // only the inner txn undone\ndb.begin(); db.begin(); db.set(\"c\", 7); db.commit(); db.rollback();\ncheck(db.get(\"c\") == null);                    // inner commit folded into outer, then undone",
+   "writes": false
+  },
+  {
+   "id": "cd-concurrency-coding",
+   "source": "List<String> crawl(String start, HtmlParser parser) throws Exception {\n  String host = hostOf(start);\n  Set<String> seen = ConcurrentHashMap.newKeySet();\n  seen.add(start);\n  ExecutorService pool = Executors.newFixedThreadPool(8);   // I/O-bound\n  try {\n    List<Future<List<String>>> frontier = List.of(pool.submit(() -> parser.getUrls(start)));\n    while (!frontier.isEmpty()) {\n      List<Future<List<String>>> next = new ArrayList<>();\n      for (Future<List<String>> f : frontier)\n        for (String u : f.get())\n          if (hostOf(u).equals(host) && seen.add(u))       // atomic check-and-add\n            next.add(pool.submit(() -> parser.getUrls(u)));\n      frontier = next;                                     // empty = nothing in flight\n    }\n  } finally {\n    pool.shutdown();\n  }\n  return new ArrayList<>(seen);\n}",
+   "writes": true
+  },
+  {
+   "id": "cd-ai-assisted-round",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "cd-debugging-round",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "sd-delivery-framework",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "sd-level-signals",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "sd-estimation",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "sd-networking",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "sd-api-design",
+   "source": "@PostMapping(\"/v1/payments\")\npublic ResponseEntity<PaymentDto> create(\n    @AuthenticationPrincipal Jwt jwt,              // identity from token\n    @RequestHeader(\"Idempotency-Key\") String key,\n    @RequestBody CreatePayment req) {              // no userId in body\n  String userId = jwt.getSubject();\n  Optional<PaymentDto> prior = idempotency.find(userId, key);\n  if (prior.isPresent()) {\n    return ResponseEntity.ok(prior.get());         // retry: replay result\n  }\n  PaymentDto result = payments.charge(userId, req);\n  idempotency.save(userId, key, result);           // unique (userId, key)\n  return ResponseEntity.status(201).body(result);\n}",
+   "writes": false
+  },
+  {
+   "id": "sd-db-choice",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "sd-indexing",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "sd-replication",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "sd-sharding",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "sd-consistency",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "sd-caching",
+   "source": "String resolve(String code) {\n  String key = \"url:\" + code;\n  String url = redis.get(key);\n  if (url != null) return url;                    // hit\n  url = db.findLongUrl(code);                     // miss: source of truth\n  if (url != null) {\n    redis.setex(key, 86_400 + rnd.nextInt(3_600), url); // TTL + jitter\n  }\n  return url;\n}\n\nvoid update(String code, String newUrl) {\n  db.updateLongUrl(code, newUrl);                 // 1. write the DB\n  redis.del(\"url:\" + code);                       // 2. invalidate\n}",
+   "writes": false
+  },
+  {
+   "id": "sd-load-balancing",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "sd-queues-streams",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "sd-rate-limiting",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "sd-reliable-writes",
+   "source": "@Transactional\npublic Order placeOrder(String userId, CreateOrder req) {\n  Order order = orders.save(Order.from(userId, req));  // business row\n  outbox.save(new OutboxEvent(\n      UUID.randomUUID(),            // event id for consumer dedupe\n      \"OrderPlaced\",\n      order.getId(),\n      toJson(order)));              // same transaction as the order\n  return order;                     // both rows commit, or neither\n}\n// A separate relay (poller or CDC on the WAL) publishes unsent\n// outbox rows to Kafka and marks them sent. Delivery is\n// at-least-once, so every consumer must be idempotent.",
+   "writes": false
+  },
+  {
+   "id": "sd-consensus-quorums",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "sd-distributed-locks",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "sd-unique-ids",
+   "source": "public final class Snowflake {\n  private static final long EPOCH = 1735689600000L; // custom epoch (start of 2025, UTC)\n  private final long machineId;                      // 0..1023\n  private long lastMs = -1, seq = 0;\n\n  public Snowflake(long machineId) { this.machineId = machineId; }\n\n  public synchronized long next() {\n    long now = System.currentTimeMillis();\n    if (now < lastMs) throw new IllegalStateException(\"clock moved backwards\");\n    if (now == lastMs) {\n      seq = (seq + 1) & 4095;                        // 12-bit sequence\n      if (seq == 0) {                                // used all 4,096 this ms\n        while ((now = System.currentTimeMillis()) <= lastMs) { }\n      }\n    } else {\n      seq = 0;\n    }\n    lastMs = now;\n    return ((now - EPOCH) << 22) | (machineId << 12) | seq;\n  }\n}",
+   "writes": false
+  },
+  {
+   "id": "sd-resilience-patterns",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "sd-availability-failover",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "sd-observability",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "sd-design-url-shortener",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "sd-design-rate-limiter",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "sd-design-news-feed",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "sd-design-chat",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "sd-design-ticketmaster",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "sd-design-dropbox",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "sd-design-notifications",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "sd-lld-solid",
+   "source": "// Before: every new channel edits this method\nvoid notify(String type, String user, String msg) {\n  switch (type) {\n    case \"email\" -> emailClient.send(user, msg);\n    case \"sms\"   -> smsClient.send(user, msg);\n    default      -> throw new IllegalArgumentException(type);\n  }\n}\n\n// After: open for extension, closed for modification\ninterface Channel { boolean supports(String type); void send(String user, String msg); }\n\nfinal class Notifier {\n  private final List<Channel> channels;                 // injected\n  Notifier(List<Channel> channels) { this.channels = channels; }\n  void notify(String type, String user, String msg) {\n    channels.stream().filter(c -> c.supports(type)).findFirst()\n        .orElseThrow(() -> new IllegalArgumentException(type))\n        .send(user, msg);\n  }\n}",
+   "writes": false
+  },
+  {
+   "id": "sd-lld-patterns",
+   "source": "interface FeeStrategy { long feeCents(Duration parked); }\n\nfinal class HourlyFee implements FeeStrategy {\n  private final long centsPerHour;\n  HourlyFee(long centsPerHour) { this.centsPerHour = centsPerHour; }\n  public long feeCents(Duration d) {\n    long hours = Math.max(1, (d.toMinutes() + 59) / 60);   // round up, minimum 1 hour\n    return hours * centsPerHour;\n  }\n}\n\nfinal class FlatDailyFee implements FeeStrategy {\n  public long feeCents(Duration d) { return 2_000 * (d.toDays() + 1); }\n}\n\nfinal class ExitGate {\n  private final FeeStrategy fees;                           // injected, swappable\n  ExitGate(FeeStrategy fees) { this.fees = fees; }\n  long charge(Ticket t, Instant now) {\n    return fees.feeCents(Duration.between(t.entry(), now));\n  }\n}",
+   "writes": false
+  },
+  {
+   "id": "sd-lld-parking-lot",
+   "source": "public class ParkingLot {\n  private final Map<SpotSize, Deque<ParkingSpot>> free = new EnumMap<>(SpotSize.class);\n  private final Map<String, Ticket> active = new HashMap<>();   // plate -> ticket\n  private final FeeStrategy fees;                                // set in constructor\n  public Ticket park(Vehicle v, Instant now) {\n    if (active.containsKey(v.plate())) throw new IllegalStateException(\"already parked\");\n    for (SpotSize size : v.type().fits()) {                  // smallest fit first\n      ParkingSpot spot = free.get(size).poll();\n      if (spot == null) continue;\n      spot.assign(v);\n      Ticket t = new Ticket(UUID.randomUUID().toString(), v.plate(), spot, now);\n      active.put(v.plate(), t);\n      return t;\n    }\n    throw new LotFullException(v.type());\n  }\n\n  public long unpark(String plate, Instant now) {\n    Ticket t = active.remove(plate);\n    if (t == null) throw new NoSuchElementException(plate);\n    t.spot().release();\n    free.get(t.spot().size()).offer(t.spot());\n    return fees.feeCents(Duration.between(t.entry(), now));\n  }\n}",
+   "writes": false
+  },
+  {
+   "id": "sd-lld-cache",
+   "source": "public class LruCache<K, V> {\n  private final int capacity;\n  private final LinkedHashMap<K, V> map;\n\n  public LruCache(int capacity) {\n    this.capacity = capacity;\n    this.map = new LinkedHashMap<>(16, 0.75f, true) {         // true = access order\n      @Override\n      protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {\n        return size() > LruCache.this.capacity;               // evict least recent\n      }\n    };\n  }\n\n  public V get(K key) { return map.get(key); }                 // also marks key as most recent\n  public void put(K key, V value) { map.put(key, value); }\n}",
+   "writes": false
+  },
+  {
+   "id": "sd-lld-elevator",
+   "source": "interface ElevatorState {\n  void onRequest(ElevatorCar car, int floor);\n  void onArrive(ElevatorCar car);          // reached the next floor\n  void onDoorTimer(ElevatorCar car);\n}\n\nfinal class Idle implements ElevatorState {\n  public void onRequest(ElevatorCar car, int floor) {\n    car.addStop(floor);\n    if (floor == car.floor()) car.setState(new DoorsOpen());\n    else car.setState(floor > car.floor() ? new MovingUp() : new MovingDown());\n  }\n  public void onArrive(ElevatorCar car) { }            // not moving: ignore\n  public void onDoorTimer(ElevatorCar car) { }\n}\n\nfinal class MovingUp implements ElevatorState {\n  public void onRequest(ElevatorCar car, int floor) { car.addStop(floor); }\n  public void onArrive(ElevatorCar car) {\n    car.moveOneFloor(+1);\n    if (car.hasStopAt(car.floor())) car.setState(new DoorsOpen());\n  }\n  public void onDoorTimer(ElevatorCar car) { }         // doors are closed while moving\n}",
+   "writes": false
+  },
+  {
+   "id": "sd-lld-vending-machine",
+   "source": "final class HasMoney implements VendingState {\n  public void insertCoin(VendingMachine m, Coin c) { m.addBalance(c.cents()); }\n\n  public void select(VendingMachine m, String code) {\n    Slot slot = m.slot(code);\n    if (slot == null || slot.count() == 0) { m.show(\"Sold out\"); return; }\n    long change = m.balanceCents() - slot.priceCents();\n    if (change < 0) { m.show(\"Insert \" + (-change) + \" more cents\"); return; }\n    Optional<List<Coin>> coins = m.coinBox().makeChange(change);\n    if (coins.isEmpty()) { m.show(\"Exact change only\"); return; }\n    m.setState(new Dispensing());\n    slot.decrement();\n    m.dispense(slot.product(), coins.get());       // product and change out, balance = 0\n    m.setState(new Idle());\n  }\n\n  public void cancel(VendingMachine m) {\n    m.refundBalance();\n    m.setState(new Idle());\n  }\n}",
+   "writes": false
+  },
+  {
+   "id": "sd-lld-concurrency",
+   "source": "private final Map<SpotSize, ConcurrentLinkedDeque<ParkingSpot>> free;   // filled in constructor\nprivate final ConcurrentHashMap<String, Ticket> active = new ConcurrentHashMap<>();\n\npublic Ticket park(Vehicle v, Instant now) {\n  for (SpotSize size : v.type().fits()) {\n    ParkingSpot spot = free.get(size).poll();          // atomic: one spot, one thread\n    if (spot == null) continue;\n    Ticket t = new Ticket(UUID.randomUUID().toString(), v.plate(), spot, now);\n    if (active.putIfAbsent(v.plate(), t) != null) {    // same plate at two gates\n      free.get(size).offerFirst(spot);                 // give the spot back\n      throw new IllegalStateException(\"already parked: \" + v.plate());\n    }\n    spot.assign(v);\n    return t;\n  }\n  throw new LotFullException(v.type());\n}",
+   "writes": false
+  },
+  {
+   "id": "bh-scoring",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "bh-star",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "bh-bank",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "bh-pitfalls",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "bh-go-deeper",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "bh-honest-gaps",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "bh-tmay",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "bh-resume-walk",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "bh-why-leaving",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "bh-nontraditional",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "bh-story-carrier-import",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "bh-story-slow-api",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "bh-story-delay-model",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "bh-story-booking-api",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "bh-story-help-desk",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "bh-story-side-project",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "bh-story-map",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "bh-failure",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "bh-conflict",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "bh-disagree-manager",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "bh-feedback",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "bh-deadline",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "bh-ai-tools",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "bh-questions",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "co-amazon-loop",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "co-amazon-values",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "co-amazon-scripts",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "co-google-loop",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "co-google-values",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "co-google-scripts",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "co-meta-loop",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "co-meta-values",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "co-meta-scripts",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "co-openai-loop",
+   "source": "// Part 1 of a versioned KV store (Java)\nclass VersionedKV {\n  private final Map<String, TreeMap<Long, String>> data = new HashMap<>();\n\n  void put(String key, long time, String value) {\n    data.computeIfAbsent(key, k -> new TreeMap<>()).put(time, value);\n  }\n\n  String get(String key, long time) {           // value as of time\n    TreeMap<Long, String> versions = data.get(key);\n    if (versions == null) return null;\n    Map.Entry<Long, String> e = versions.floorEntry(time); // O(log v)\n    return e == null ? null : e.getValue();\n  }\n}",
+   "writes": false
+  },
+  {
+   "id": "co-openai-values",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "co-openai-scripts",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "co-anthropic-loop",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "co-anthropic-values",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "co-anthropic-scripts",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "co-spacex-loop",
+   "source": "class PartTracker {\n  private final Map<String, Long> outSince = new HashMap<>(); // part -> time it left\n  private final Map<String, Long> totalOut = new HashMap<>();\n\n  void checkOut(String part, long now) {\n    if (outSince.containsKey(part)) throw new IllegalStateException(\"already out\");\n    outSince.put(part, now);\n  }\n\n  void checkIn(String part, long now) {\n    Long since = outSince.remove(part);\n    if (since == null) throw new IllegalStateException(\"not out\");\n    totalOut.merge(part, now - since, Long::sum);\n  }\n\n  long timeOut(String part, long now) {   // includes the current trip\n    long total = totalOut.getOrDefault(part, 0L);\n    Long since = outSince.get(part);\n    return since == null ? total : total + (now - since);\n  }\n}",
+   "writes": false
+  },
+  {
+   "id": "co-spacex-values",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "co-spacex-scripts",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "co-microsoft-loop",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "co-microsoft-values",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "co-microsoft-scripts",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "co-apple-loop",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "co-apple-values",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "co-apple-scripts",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "co-netflix-loop",
+   "source": "class TtlCache<K, V> {\n  private record Entry<V>(V value, long expiresAt) {}\n  private final Map<K, Entry<V>> map = new HashMap<>();\n  private final LongSupplier clock;          // inject for tests\n\n  TtlCache(LongSupplier clock) { this.clock = clock; }\n\n  void put(K key, V value, long ttlMillis) {\n    map.put(key, new Entry<>(value, clock.getAsLong() + ttlMillis));\n  }\n\n  V get(K key) {\n    Entry<V> e = map.get(key);\n    if (e == null) return null;\n    if (clock.getAsLong() >= e.expiresAt()) {  // lazy expiry\n      map.remove(key);\n      return null;\n    }\n    return e.value();\n  }\n}",
+   "writes": false
+  },
+  {
+   "id": "co-netflix-values",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "co-netflix-scripts",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "co-stripe-loop",
+   "source": "List<Charge> all = new ArrayList<>();\nString cursor = null;\nboolean hasMore = true;\nwhile (hasMore) {\n  String url = BASE + \"/v1/charges?limit=100\"\n      + (cursor == null ? \"\" : \"&starting_after=\" + cursor);\n  JsonNode page = getWithRetry(url);   // retry 429/5xx with backoff\n  for (JsonNode c : page.get(\"data\")) {\n    all.add(Charge.from(c));\n  }\n  hasMore = page.get(\"has_more\").asBoolean();\n  if (hasMore) cursor = all.get(all.size() - 1).id();\n}\nMap<String, Long> byCurrency = all.stream().collect(\n    groupingBy(Charge::currency, summingLong(Charge::amount)));",
+   "writes": false
+  },
+  {
+   "id": "co-stripe-values",
+   "source": "@PostMapping(\"/payments\")\nResponseEntity<String> create(@RequestHeader(\"Idempotency-Key\") String key,\n                              @RequestBody PaymentRequest req) {\n  String fp = fingerprint(req);                 // hash of the params\n  Optional<Saved> prior = keys.find(key);\n  if (prior.isPresent()) {\n    Saved s = prior.get();\n    if (!s.fingerprint().equals(fp)) return status(422, \"key reused\");\n    if (s.inProgress()) return status(409, \"in progress\");\n    return status(s.code(), s.body());          // replay first result\n  }\n  keys.insertInProgress(key, fp);  // UNIQUE(key): racing twin -> 409\n  Result r = payments.charge(req, key);         // provider gets the key\n  keys.complete(key, r.code(), r.body());\n  return status(r.code(), r.body());\n}",
+   "writes": false
+  },
+  {
+   "id": "co-stripe-scripts",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "co-nvidia-loop",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "co-nvidia-depth",
+   "source": "// C++: RAII, the destructor unlocks, even if increment() throws\nvoid update(std::mutex& m, Counter& c) {\n  std::lock_guard<std::mutex> lock(m);   // locked here\n  c.increment();\n}                                        // unlocked here, always\n\n// Java: try/finally\nlock.lock();\ntry { c.increment(); } finally { lock.unlock(); }\n\n// Go: defer\nmu.Lock()\ndefer mu.Unlock()\nc.Increment()",
+   "writes": false
+  },
+  {
+   "id": "co-nvidia-scripts",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "co-others-databricks-xai",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "co-others-tesla-palantir",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "co-others-scale",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "co-others-research",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "pj-sel-event-sourcing",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "pj-sel-sync",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "fn-os-processes",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "fn-os-memory",
+   "source": "func newUser(name string) *User {\n    u := User{Name: name} // escapes: its address is returned\n    return &u             // safe in Go; u is heap-allocated\n}\n\nfunc sum(xs []int) int {\n    total := 0 // stays on the stack\n    for _, x := range xs { total += x }\n    return total\n}",
+   "writes": false
+  },
+  {
+   "id": "fn-os-races",
+   "source": "// Race: both threads can pass the check\nif (!cache.containsKey(key)) {\n    cache.put(key, loadExpensive(key));\n}\n\n// Atomic per key in ConcurrentHashMap\ncache.computeIfAbsent(key, k -> loadExpensive(k));\n\n// Limit concurrent calls to a fragile downstream to 10\nSemaphore permits = new Semaphore(10);\npermits.acquire();\ntry { callDownstream(); } finally { permits.release(); }",
+   "writes": false
+  },
+  {
+   "id": "fn-os-deadlock",
+   "source": "void transfer(Account a, Account b, long amt) {\n    Account first  = a.id() < b.id() ? a : b;\n    Account second = first == a ? b : a;\n    synchronized (first) {\n        synchronized (second) {\n            a.debit(amt);\n            b.credit(amt);\n        }\n    }\n}",
+   "writes": false
+  },
+  {
+   "id": "fn-os-pools",
+   "source": "BlockingQueue<Row> q = new ArrayBlockingQueue<>(1_000);\n// producer\nfor (Row r : reader) q.put(r);        // blocks when full\nfor (int i = 0; i < 4; i++) q.put(Row.POISON);\n// each of 4 consumers\nwhile (true) {\n    Row r = q.take();                 // blocks when empty\n    if (r == Row.POISON) break;\n    writer.insert(r);\n}\n\nExecutorService pool = new ThreadPoolExecutor(\n    8, 8, 0, TimeUnit.SECONDS,\n    new ArrayBlockingQueue<>(500),\n    new ThreadPoolExecutor.CallerRunsPolicy());",
+   "writes": false
+  },
+  {
+   "id": "fn-os-atomics",
+   "source": "class Worker implements Runnable {\n    private boolean running = true;   // BUG: needs volatile\n    public void run() {\n        while (running) { doWork(); }\n    }\n    public void stop() { running = false; }\n}\n\nAtomicLong hits = new AtomicLong();\nhits.incrementAndGet();          // atomic, lock-free\n\n// Atomic update of a whole immutable snapshot\nAtomicReference<Range> range = new AtomicReference<>(new Range(0, 10));\nrange.updateAndGet(r -> new Range(r.min(), r.max() + 1));",
+   "writes": false
+  },
+  {
+   "id": "fn-net-url",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "fn-net-tcp-udp",
+   "source": "// Shared, reused across requests\nvar client = &http.Client{\n    Timeout: 5 * time.Second,\n    Transport: &http.Transport{\n        MaxIdleConns:        100,\n        MaxIdleConnsPerHost: 50,\n        IdleConnTimeout:     90 * time.Second,\n    },\n}\n\nresp, err := client.Get(url)\nif err != nil { return err }\ndefer resp.Body.Close()\nio.Copy(io.Discard, resp.Body) // drain so the conn is reusable",
+   "writes": false
+  },
+  {
+   "id": "fn-net-http",
+   "source": "// Java 11+ HttpClient: one instance, pooled, HTTP/2 when the server supports it\nHttpClient client = HttpClient.newBuilder()\n    .version(HttpClient.Version.HTTP_2)\n    .connectTimeout(Duration.ofSeconds(2))\n    .build();\n\nHttpRequest req = HttpRequest.newBuilder(URI.create(url)).GET().build();\nHttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());",
+   "writes": false
+  },
+  {
+   "id": "fn-net-auth",
+   "source": "@Configuration\nclass CorsConfig implements WebMvcConfigurer {\n    @Override\n    public void addCorsMappings(CorsRegistry reg) {\n        reg.addMapping(\"/api/**\")\n           .allowedOrigins(\"https://app.example\")\n           .allowedMethods(\"GET\", \"POST\", \"PUT\", \"DELETE\")\n           .allowCredentials(true)\n           .maxAge(3600); // cache the preflight\n    }\n}",
+   "writes": false
+  },
+  {
+   "id": "fn-net-lb",
+   "source": "srv := &http.Server{Addr: \":8080\", Handler: router}\ngo srv.ListenAndServe()\n\n<-ctx.Done()                     // SIGTERM received\nready.Store(false)               // /readyz now returns 503\ntime.Sleep(10 * time.Second)     // let the LB notice\nshutdownCtx, cancel := context.WithTimeout(context.Background(), 20*time.Second)\ndefer cancel()\nsrv.Shutdown(shutdownCtx)        // stop accepting, drain in-flight",
+   "writes": false
+  },
+  {
+   "id": "fn-db-storage",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "fn-db-indexes",
+   "source": "-- SQL Server\nCREATE INDEX ix_reports_emp_status_date\n  ON expense_report (employee_id, status, submitted_at DESC)\n  INCLUDE (amount, title);\n\n-- Not sargable: function on the column forces a scan\nSELECT * FROM expense_report WHERE YEAR(submitted_at) = 2025;\n-- Sargable rewrite: a range on the bare column\nSELECT * FROM expense_report\nWHERE submitted_at >= '2025-01-01' AND submitted_at < '2026-01-01';",
+   "writes": false
+  },
+  {
+   "id": "fn-db-app-side",
+   "source": "// N+1: one query for reports, then one per report for items\nList<Report> reports = repo.findByEmployeeId(empId);\nfor (Report r : reports) total += r.getItems().size(); // lazy load each time\n\n// Fixed: one query\n@Query(\"select distinct r from Report r left join fetch r.items where r.employeeId = :emp\")\nList<Report> findWithItems(@Param(\"emp\") long emp);\n\n// Go: one pool for the whole process\ndb, err := sql.Open(\"pgx\", dsn)\ndb.SetMaxOpenConns(20)\ndb.SetMaxIdleConns(20)\ndb.SetConnMaxLifetime(30 * time.Minute)",
+   "writes": false
+  },
+  {
+   "id": "fn-db-transactions",
+   "source": "-- Atomic conditional update: no read-then-write gap\nUPDATE budget\nSET remaining = remaining - :amount\nWHERE id = :budgetId AND remaining >= :amount;\n-- rows affected = 0  ->  insufficient budget, reject\n\n-- Postgres: lock the rows you base the decision on\nBEGIN;\nSELECT remaining FROM budget WHERE id = :budgetId FOR UPDATE;\n-- decide, then UPDATE ...\nCOMMIT;",
+   "writes": false
+  },
+  {
+   "id": "fn-db-locking",
+   "source": "@Entity\nclass ExpenseReport {\n    @Id Long id;\n    @Version Long version;   // checked and bumped on every update\n    String status;\n}\n\n// Generated SQL on save:\n// UPDATE expense_report SET status=?, version=8 WHERE id=? AND version=7\n// 0 rows -> OptimisticLockException -> tell the user to reload\n\n@Lock(LockModeType.PESSIMISTIC_WRITE)\n@Query(\"select i from Inventory i where i.sku = :sku\")\nInventory lockBySku(@Param(\"sku\") String sku);   // SELECT ... FOR UPDATE",
+   "writes": false
+  },
+  {
+   "id": "fn-db-mongo",
+   "source": "// Embedded: one atomic update changes order and its items together\ndb.orders.updateOne(\n  { _id: orderId, status: \"OPEN\" },\n  { $push: { items: { sku: \"WINGS-8\", qty: 1, price: 8.99 } },\n    $set:  { updatedAt: new Date() } })\n\n// Referenced: separate, indexed collection for unbounded events\ndb.store_events.createIndex({ storeId: 1, at: -1 })\ndb.store_events.find({ storeId: 4821 }).sort({ at: -1 }).limit(50)",
+   "writes": false
+  },
+  {
+   "id": "fn-java-hashmap",
+   "source": "class Money {                         // BUG: equals without hashCode\n    final long cents; final String ccy;\n    Money(long c, String y) { cents = c; ccy = y; }\n    @Override public boolean equals(Object o) {\n        return o instanceof Money m && m.cents == cents && m.ccy.equals(ccy);\n    }\n}\nMap<Money, String> m = new HashMap<>();\nm.put(new Money(500, \"USD\"), \"five\");\nm.get(new Money(500, \"USD\"));        // null: different buckets\n\nrecord Money2(long cents, String ccy) {}   // equals + hashCode + immutable\nMap<Money2, String> m2 = new HashMap<>();\nm2.put(new Money2(500, \"USD\"), \"five\");\nm2.get(new Money2(500, \"USD\"));      // \"five\"",
+   "writes": false
+  },
+  {
+   "id": "fn-java-concurrency",
+   "source": "// BUG: check-then-act across two calls\nInteger c = counts.get(path);\ncounts.put(path, c == null ? 1 : c + 1);\n// Fixed: atomic per key\ncounts.merge(path, 1, Integer::sum);\n\nclass Clients {\n    private static volatile ApiClient instance;   // volatile required\n    static ApiClient get() {\n        ApiClient c = instance;\n        if (c == null) {\n            synchronized (Clients.class) {\n                c = instance;\n                if (c == null) instance = c = new ApiClient();\n            }\n        }\n        return c;\n    }\n}",
+   "writes": false
+  },
+  {
+   "id": "fn-java-gc",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "fn-java-async",
+   "source": "ExecutorService io = Executors.newVirtualThreadPerTaskExecutor();\n\nCompletableFuture<Profile> p = CompletableFuture.supplyAsync(() -> profiles.get(id), io);\nCompletableFuture<List<Order>> o = CompletableFuture.supplyAsync(() -> orders.recent(id), io);\nCompletableFuture<Risk> r = p\n    .thenCompose(prof -> riskClient.scoreAsync(prof))      // flatMap, not thenApply\n    .completeOnTimeout(Risk.UNKNOWN, 500, TimeUnit.MILLISECONDS)\n    .exceptionally(ex -> Risk.UNKNOWN);                     // optional part degrades\n\nCompletableFuture.allOf(p, o, r)\n    .orTimeout(2, TimeUnit.SECONDS)\n    .join();                       // throws CompletionException if p or o failed\n\nDashboard d = new Dashboard(p.join(), o.join(), r.join());",
+   "writes": false
+  },
+  {
+   "id": "fn-java-transactional",
+   "source": "@Service\nclass ReportService {\n    private final AuditService audit;   // separate bean -> goes through a proxy\n    ReportService(AuditService audit) { this.audit = audit; }\n\n    @Transactional(rollbackFor = ValidationException.class)\n    public void submit(Report r) throws ValidationException {\n        repo.save(r);\n        audit.record(r.id(), \"SUBMITTED\");  // REQUIRES_NEW works here\n        validate(r);                          // checked exception now rolls back\n    }\n}\n\n@Service\nclass AuditService {\n    @Transactional(propagation = Propagation.REQUIRES_NEW)\n    public void record(long id, String event) { auditRepo.save(new Audit(id, event)); }\n}",
+   "writes": false
+  },
+  {
+   "id": "fn-go-scheduler",
+   "source": "fmt.Println(runtime.NumCPU(), runtime.GOMAXPROCS(0)) // 0 = query, do not change\n\n// Unbounded: one goroutine per row, a million at once\nfor _, row := range rows {\n    go process(row)\n}\n\n// Bounded: at most 16 in flight\nsem := make(chan struct{}, 16)\nvar wg sync.WaitGroup\nfor _, row := range rows {\n    wg.Add(1)\n    sem <- struct{}{}\n    go func() {\n        defer wg.Done()\n        defer func() { <-sem }()\n        process(row)\n    }()\n}\nwg.Wait()",
+   "writes": false
+  },
+  {
+   "id": "fn-go-channels",
+   "source": "func stock(ctx context.Context, sku string) (int, error) {\n    res := make(chan int, 1)          // buffered: worker never blocks\n    go func() { res <- inventory.Get(sku) }()\n\n    select {\n    case n := <-res:\n        return n, nil\n    case <-time.After(300 * time.Millisecond):\n        return 0, errors.New(\"inventory timeout\")\n    case <-ctx.Done():\n        return 0, ctx.Err()            // client went away\n    }\n}",
+   "writes": false
+  },
+  {
+   "id": "fn-go-context",
+   "source": "func (h *Handler) Report(c *gin.Context) {\n    ctx, cancel := context.WithTimeout(c.Request.Context(), 2*time.Second)\n    defer cancel()\n\n    rows, err := h.db.QueryContext(ctx, reportSQL, c.Param(\"storeID\"))\n    if errors.Is(err, context.DeadlineExceeded) {\n        c.JSON(http.StatusGatewayTimeout, gin.H{\"error\": \"report timed out\"})\n        return\n    }\n    if err != nil {\n        c.JSON(http.StatusInternalServerError, gin.H{\"error\": \"query failed\"})\n        return\n    }\n    defer rows.Close()\n    // ... scan rows, respond\n}",
+   "writes": false
+  },
+  {
+   "id": "fn-go-sync",
+   "source": "type ConfigCache struct {\n    mu sync.Mutex\n    m  map[int]StoreConfig\n}\n\nfunc (c *ConfigCache) Get(id int, load func(int) StoreConfig) StoreConfig {\n    c.mu.Lock()\n    defer c.mu.Unlock()\n    if cfg, ok := c.m[id]; ok {\n        return cfg\n    }\n    cfg := load(id)   // simple; holds the lock during load\n    c.m[id] = cfg\n    return cfg\n}\n\nvar hits atomic.Int64   // Go 1.19+ typed atomics\nhits.Add(1)",
+   "writes": false
+  },
+  {
+   "id": "fn-go-patterns",
+   "source": "func rebuildAll(ctx context.Context, storeIDs []int) error {\n    g, ctx := errgroup.WithContext(ctx)\n    g.SetLimit(8)                         // at most 8 concurrent rebuilds\n    for _, id := range storeIDs {         // Go 1.22+: id is per-iteration\n        g.Go(func() error {\n            if err := rebuildSummary(ctx, id); err != nil {\n                return fmt.Errorf(\"store %d: %w\", id, err)\n            }\n            return nil\n        })\n    }\n    return g.Wait()                       // first error; ctx cancelled for the rest\n}",
+   "writes": false
+  },
+  {
+   "id": "fn-go-errors",
+   "source": "var ErrNotFound = errors.New(\"not found\")\n\nfunc (r *Repo) Store(ctx context.Context, id int) (Store, error) {\n    var s Store\n    err := r.db.QueryRowContext(ctx, q, id).Scan(&s.ID, &s.Name)\n    if errors.Is(err, sql.ErrNoRows) {\n        return Store{}, fmt.Errorf(\"store %d: %w\", id, ErrNotFound)\n    }\n    if err != nil {\n        return Store{}, fmt.Errorf(\"store %d: query: %w\", id, err)\n    }\n    return s, nil\n}\n\n// handler\ns, err := repo.Store(ctx, id)\nswitch {\ncase errors.Is(err, ErrNotFound):\n    c.JSON(http.StatusNotFound, gin.H{\"error\": \"store not found\"})\ncase err != nil:\n    c.JSON(http.StatusInternalServerError, gin.H{\"error\": \"internal\"})\ndefault:\n    c.JSON(http.StatusOK, s)\n}",
+   "writes": false
+  },
+  {
+   "id": "models-are-functions",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "learning-from-data",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "kinds-of-learning",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "fit-a-line",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "loss-functions",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "features-and-weights",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "gradients",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "learning-rate",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "local-minima-and-sgd",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "scores-to-probabilities",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "decision-boundaries",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "cross-entropy",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "overfitting",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "data-splits",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "regularization",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "accuracy-lies",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "precision-recall",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "choosing-metrics",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "neurons",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "why-depth",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "backprop",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "training-in-practice",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "clustering",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "embeddings",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "dimensionality-reduction",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "tokens-next-token",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "sampling-temperature",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "attention",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "training-llms",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "writing-ml-briefs",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "reviewing-results",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "experiment-design",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "when-not-to-use-ml",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "ai-llm-api-basics",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "ai-prefill-decode",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "ai-batching-caching",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "ai-spec-decode-quant",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "ai-serving-slos",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "ai-design-inference-api",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "ai-rag-pipeline",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "ai-vector-indexes",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "ai-hybrid-rerank",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "ai-rag-vs-finetune",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "ai-eval-sets",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "ai-llm-judge",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "ai-agent-loop",
+   "source": "Result runAgent(Task task) {\n  List<Message> history = new ArrayList<>(List.of(system(), user(task)));\n  for (int step = 0; step < MAX_STEPS; step++) {\n    if (budget.spent() > budget.limit()) return Result.stopped(\"budget\");\n    Reply reply;\n    try (Span s = tracer.span(\"model\", step)) { reply = model.call(history, tools); }\n    history.add(reply.asMessage());\n    if (reply.toolCalls().isEmpty()) return Result.done(reply.text());\n    for (ToolCall call : reply.toolCalls()) {\n      String out;\n      try (Span s = tracer.span(\"tool:\" + call.name(), step)) {\n        Tool tool = registry.require(call.name());      // unknown tool -> error\n        tool.validate(call.args());                     // schema + business rules\n        out = tool.needsApproval(call) ? human.approve(call) : tool.run(call.args());\n      } catch (Exception e) { out = \"ERROR: \" + e.getMessage(); }\n      history.add(toolResult(call.id(), out));\n    }\n  }\n  return Result.stopped(\"max steps\");\n}",
+   "writes": false
+  },
+  {
+   "id": "ai-agent-controls",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "ai-prompt-injection",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "ai-guardrails-pii",
+   "source": null,
+   "writes": false
+  },
+  {
+   "id": "ai-safety-conversation",
+   "source": null,
+   "writes": false
+  }
+ ],
+ "problems": [
+  {
+   "input": {
+    "title": " Count pairs ",
+    "problem": "Count the pairs.",
+    "given": "xs = [1, 2], target = 3",
+    "result": "1",
+    "code": "int countPairs(int[] xs, int target) {\n  int i = 0, j = xs.length - 1, n = 0;\n  while (i < j) {\n    int s = xs[i] + xs[j];\n    if (s == target) { n++; i++; j--; }\n    else if (s < target) i++;\n    else j--;\n  }\n  return n;\n}"
+   },
+   "output": {
+    "title": "Count pairs",
+    "problem": "Count the pairs.",
+    "given": "xs = [1, 2], target = 3",
+    "result": "1",
+    "code": "int countPairs(int[] xs, int target) {\n  int i = 0, j = xs.length - 1, n = 0;\n  while (i < j) {\n    int s = xs[i] + xs[j];\n    if (s == target) { n++; i++; j--; }\n    else if (s < target) i++;\n    else j--;\n  }\n  return n;\n}"
+   }
+  },
+  {
+   "input": {
+    "title": " Count pairs ",
+    "problem": "Count the pairs.",
+    "given": "xs = [1, 2], target = 3",
+    "result": "1",
+    "code": "\n\nint countPairs(int[] xs, int target) {\n  int i = 0, j = xs.length - 1, n = 0;\n  while (i < j) {\n    int s = xs[i] + xs[j];\n    if (s == target) { n++; i++; j--; }\n    else if (s < target) i++;\n    else j--;\n  }\n  return n;\n}  \n\n"
+   },
+   "output": {
+    "title": "Count pairs",
+    "problem": "Count the pairs.",
+    "given": "xs = [1, 2], target = 3",
+    "result": "1",
+    "code": "int countPairs(int[] xs, int target) {\n  int i = 0, j = xs.length - 1, n = 0;\n  while (i < j) {\n    int s = xs[i] + xs[j];\n    if (s == target) { n++; i++; j--; }\n    else if (s < target) i++;\n    else j--;\n  }\n  return n;\n}"
+   }
+  },
+  {
+   "input": {
+    "title": " Count pairs ",
+    "problem": "Count the pairs.",
+    "given": "xs = [1, 2], target = 3",
+    "result": "1",
+    "code": "int countPairs(int[] xs, int target) {\n\tint i = 0, j = xs.length - 1, n = 0;\n  while (i < j) {\n    int s = xs[i] + xs[j];\n    if (s == target) { n++; i++; j--; }\n    else if (s < target) i++;\n    else j--;\n  }\n  return n;\n}"
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "title": " Count pairs ",
+    "problem": "Count the pairs.",
+    "given": "xs = [1, 2], target = 3",
+    "result": "1",
+    "code": "int f() {\n  return 1;\n}"
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "title": " Count pairs ",
+    "problem": "Count the pairs.",
+    "given": "xs = [1, 2], target = 3",
+    "result": "1",
+    "code": "int countPairs(int[] xs, int target) {\n  int i = 0, j = xs.length - 1, n = 0;\n  // loop\n  while (i < j) {\n    int s = xs[i] + xs[j];\n    if (s == target) { n++; i++; j--; }\n    else if (s < target) i++;\n    else j--;\n  }\n  return n;\n}"
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "title": " Count pairs ",
+    "problem": "Count the pairs.",
+    "given": "xs = [1, 2], target = 3",
+    "result": "1",
+    "code": "int countPairs(int[] xs, int target) {\n  int i = 0, j = xs.length - 1, n = 0;\n  while (i < j) {\n    int s = xs[i] + xs[j];\n    if (s == target) { n++; i++; j--; }\n    else if (s < target) i++;\n    else j--;\n  }\n  return n;\n\n\n}"
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "title": " Count pairs ",
+    "problem": "Count the pairs.",
+    "given": "xs = [1, 2], target = 3",
+    "result": "1",
+    "code": "if (x) countPairs(int[] xs, int target) {\n  int i = 0, j = xs.length - 1, n = 0;\n  while (i < j) {\n    int s = xs[i] + xs[j];\n    if (s == target) { n++; i++; j--; }\n    else if (s < target) i++;\n    else j--;\n  }\n  return n;\n}"
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "title": " Count pairs ",
+    "problem": "Count the pairs.",
+    "given": "xs = [1, 2], target = 3",
+    "result": "1",
+    "code": "int countPairs(int[] xs, int target) {\n  int i = 0, j = xs.length - 1, n = 0;\n  while (i < j) {\n    int s = xs[i] + xs[j];\n    if (s == target) { n++; i++; j--; }\n    else if (s < target) i++;\n    else j--;\n  }\n  return n; // xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n}"
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "title": " Count pairs ",
+    "problem": "Count the pairs.",
+    "given": "xs = [1, 2], target = 3",
+    "result": "1",
+    "code": "int countPairs(int[] xs, int target) {\n  int i = 0, j = xs.length - 1, n = 0;\n  while (i < j) {\n    int s = xs[i] + xs[j];\n    if (s == target) { n++; i++; j--; }\n    else if (s < target) i++;\n    else j--;\n  }\n  return n;"
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "title": " Count pairs ",
+    "problem": "Count the pairs.",
+    "given": "xs = [1, 2], target = 3",
+    "result": "1",
+    "code": "int countPairs(int[] xs, int target) {\n  int i = 0, j = xs.length - 1, n = 0;\n  while (i < j) {\n    int s = xs[i] + xs[j];\n    if (s == \"}\") { n++; i++; j--; }\n    else if (s < target) i++;\n    else j--;\n  }\n  return n;\n}"
+   },
+   "output": {
+    "title": "Count pairs",
+    "problem": "Count the pairs.",
+    "given": "xs = [1, 2], target = 3",
+    "result": "1",
+    "code": "int countPairs(int[] xs, int target) {\n  int i = 0, j = xs.length - 1, n = 0;\n  while (i < j) {\n    int s = xs[i] + xs[j];\n    if (s == \"}\") { n++; i++; j--; }\n    else if (s < target) i++;\n    else j--;\n  }\n  return n;\n}"
+   }
+  },
+  {
+   "input": {
+    "title": " Count pairs ",
+    "problem": "Count the pairs.",
+    "given": "xs = [1, 2], target = 3",
+    "result": "1",
+    "code": "public class Counter {\n  private int n;\n  void add() { n++; }\n  void sub() { n--; }\n  int get() { return n; }\n  void reset() { n = 0; }\n}"
+   },
+   "output": {
+    "title": "Count pairs",
+    "problem": "Count the pairs.",
+    "given": "xs = [1, 2], target = 3",
+    "result": "1",
+    "code": "public class Counter {\n  private int n;\n  void add() { n++; }\n  void sub() { n--; }\n  int get() { return n; }\n  void reset() { n = 0; }\n}"
+   }
+  },
+  {
+   "input": {
+    "title": " Count pairs ",
+    "problem": "Count the pairs.",
+    "given": "xs = [1, 2], target = 3",
+    "result": "1",
+    "code": "static List<List<Integer>> groups(String[] w) throws IOException, X {\n  int a = 1;\n  int b = 2;\n  int c = 3;\n  int d = 4;\n  return null;\n}"
+   },
+   "output": {
+    "title": "Count pairs",
+    "problem": "Count the pairs.",
+    "given": "xs = [1, 2], target = 3",
+    "result": "1",
+    "code": "static List<List<Integer>> groups(String[] w) throws IOException, X {\n  int a = 1;\n  int b = 2;\n  int c = 3;\n  int d = 4;\n  return null;\n}"
+   }
+  },
+  {
+   "input": {
+    "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "problem": "Count the pairs.",
+    "given": "xs = [1, 2], target = 3",
+    "result": "1",
+    "code": "int countPairs(int[] xs, int target) {\n  int i = 0, j = xs.length - 1, n = 0;\n  while (i < j) {\n    int s = xs[i] + xs[j];\n    if (s == target) { n++; i++; j--; }\n    else if (s < target) i++;\n    else j--;\n  }\n  return n;\n}"
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "title": " Count pairs ",
+    "problem": "Count the pairs.",
+    "given": "  ",
+    "result": "1",
+    "code": "int countPairs(int[] xs, int target) {\n  int i = 0, j = xs.length - 1, n = 0;\n  while (i < j) {\n    int s = xs[i] + xs[j];\n    if (s == target) { n++; i++; j--; }\n    else if (s < target) i++;\n    else j--;\n  }\n  return n;\n}"
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "title": " Count pairs ",
+    "problem": "Count the pairs.",
+    "result": "1",
+    "code": "int countPairs(int[] xs, int target) {\n  int i = 0, j = xs.length - 1, n = 0;\n  while (i < j) {\n    int s = xs[i] + xs[j];\n    if (s == target) { n++; i++; j--; }\n    else if (s < target) i++;\n    else j--;\n  }\n  return n;\n}"
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "title": " Count pairs ",
+    "problem": "Count the pairs.",
+    "given": "xs = [1, 2], target = 3",
+    "result": 3,
+    "code": "int countPairs(int[] xs, int target) {\n  int i = 0, j = xs.length - 1, n = 0;\n  while (i < j) {\n    int s = xs[i] + xs[j];\n    if (s == target) { n++; i++; j--; }\n    else if (s < target) i++;\n    else j--;\n  }\n  return n;\n}"
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "title": " Count pairs ",
+    "problem": "Count the pairs.",
+    "given": "xs = [1, 2], target = 3",
+    "result": "1",
+    "code": 5
+   },
+   "output": null
+  },
+  {
+   "input": null,
+   "output": null
+  },
+  {
+   "input": [],
+   "output": null
+  }
+ ],
+ "tasks": [
+  {
+   "input": {
+    "title": "T",
+    "problem": "P",
+    "result": "R"
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "title": "T",
+    "problem": "P",
+    "result": "R",
+    "given": "G"
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "title": "T",
+    "problem": "P",
+    "result": "R",
+    "given": ""
+   },
+   "output": "given is empty"
+  },
+  {
+   "input": {
+    "title": "",
+    "problem": "P",
+    "result": "R"
+   },
+   "output": "title is missing"
+  },
+  {
+   "input": {
+    "title": "T",
+    "problem": "ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+    "result": "R"
+   },
+   "output": "problem is too long"
+  },
+  {
+   "input": {
+    "title": "T",
+    "problem": "P",
+    "result": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+   },
+   "output": "result is too long"
+  },
+  {
+   "input": {
+    "title": "T",
+    "problem": "P"
+   },
+   "output": "result is missing"
+  },
+  {
+   "input": "task",
+   "output": "not an object"
+  },
+  {
+   "input": [],
+   "output": "not an object"
+  }
+ ]
+}

@@ -1,0 +1,98 @@
+/* Tolls. The floor from Rings with priced tiles under some rooms, and a rod of waiting rooms along the bottom. */
+
+.tl {
+  --cell: min(7rem, calc((100cqw - 2.25rem) / var(--cols)), calc((100cqh - 13.25rem) / var(--rows)));
+  --rd: 2.75rem;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto auto;
+  align-content: space-evenly;
+  justify-items: center;
+  padding: 0.625rem 0.75rem;
+}
+.tl .readout .t-figure { font-size: clamp(2rem, 11cqw, 3.25rem); }
+
+.tl__floor { position: relative; inline-size: calc(var(--cell) * var(--cols)); block-size: calc(var(--cell) * var(--rows)); }
+
+/* Ground that costs more to step into is lifted out of the well: mud a little, water more. */
+.tl__tile {
+  position: absolute;
+  inset-inline-start: calc(var(--c) * var(--cell) + 3px);
+  inset-block-start: calc(var(--r) * var(--cell) + 3px);
+  inline-size: calc(var(--cell) - 6px);
+  block-size: calc(var(--cell) - 6px);
+  border-radius: calc(var(--cell) * 0.2);
+  background: var(--ground);
+}
+.tl__tile[data-kind='water'] { background: var(--rod); }
+.tl__tile[data-kind='slide'] { background: color-mix(in oklch, var(--hue) 30%, var(--well)); }
+
+.tl__walls { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; pointer-events: none; }
+.tl__walls line { stroke: var(--rod-2); stroke-width: max(3px, 0.1875rem); stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.tl__walls .tl__way { stroke: var(--rod); }
+
+.tl__runs {
+  position: absolute;
+  inset-inline-start: calc(var(--x) * var(--cell));
+  inset-block-start: calc(var(--y) * var(--cell));
+  translate: -50% -50%;
+  rotate: var(--turn);
+  color: var(--hue);
+  pointer-events: none;
+}
+
+.tl__room {
+  position: absolute;
+  inset-inline-start: calc(var(--c) * var(--cell));
+  inset-block-start: calc(var(--r) * var(--cell));
+  inline-size: var(--cell);
+  block-size: var(--cell);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.tl__bead { --d: calc(var(--cell) * 0.66); transition: background-color 260ms linear, box-shadow 200ms linear, scale 160ms var(--clack); }
+/* No label and none possible yet: a faint seat, holding the price where there is one. */
+.tl__bead[data-state='seat'] { box-shadow: inset 0 0 0 2px var(--rod); color: var(--ink-3); }
+.tl__bead[data-tag] { font-size: calc(var(--d) * 0.34); font-weight: 700; --casl: 0; box-shadow: none; }
+.tl__room:not([data-open]) .tl__bead[data-state='seat']:empty { box-shadow: inset 0 0 0 2px var(--rod); opacity: 0.55; }
+/* Can be labeled now: a clear seat, holding the total it would get. */
+.tl__room[data-open] .tl__bead[data-state='seat'] { box-shadow: inset 0 0 0 2.5px var(--ink-3); color: var(--ink); }
+.tl__room:active .tl__bead { scale: 0.9; }
+
+.tl__bead[data-fresh] { animation: tl-land 340ms var(--clack); }
+@keyframes tl-land { from { scale: 0.5; } }
+
+.tl__bead[data-state='hot'], .tl__next[data-state='hot'] { box-shadow: 0 0 0 2px var(--well), 0 0 0 4.5px var(--hot); }
+.tl__bead[data-state='hot'] { animation: tl-sour 380ms var(--settle); }
+@keyframes tl-sour { 30% { scale: 1.14; } }
+
+.tl__room[data-refused='0'] { animation: tl-no-a 300ms var(--settle); }
+.tl__room[data-refused='1'] { animation: tl-no-b 300ms var(--settle); }
+@keyframes tl-no-a { 25% { translate: -0.25rem 0; } 60% { translate: 0.1875rem 0; } }
+@keyframes tl-no-b { 25% { translate: -0.25rem 0; } 60% { translate: 0.1875rem 0; } }
+
+/* The waiting rooms, cheapest at the left end: the priority queue. */
+.tl__line { display: grid; gap: 0.25rem; inline-size: min(100%, max(calc(var(--cell) * var(--cols)), 26rem)); padding-inline: 0.375rem; }
+.tl__rod { position: relative; block-size: var(--rd); }
+.tl__rod::before { content: ''; position: absolute; inset-inline: 0; inset-block-start: 50%; block-size: 3px; translate: 0 -50%; border-radius: 2px; background: var(--rod); }
+.tl__next {
+  --d: var(--rd);
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: calc(var(--i) * (var(--rd) + 0.375rem));
+  transition: inset-inline-start 340ms var(--clack), background-color 260ms linear, scale 160ms var(--clack);
+  animation: tl-land 300ms var(--clack);
+}
+.tl__more {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: calc(var(--i) * (var(--rd) + 0.375rem) + var(--j) * 0.875rem);
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: var(--rod-2);
+}

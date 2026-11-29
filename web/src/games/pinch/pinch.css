@@ -1,0 +1,88 @@
+/* Pinch. A beam, a rod of numbers, a rod for the two hands, and their keys. Sizes come from the well. */
+
+.pn {
+  --cell: min(4rem, calc((100cqw - 2rem) / var(--n)));
+  --pan: min(3.25rem, 11.5cqw, 9cqh);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto auto auto;
+  align-content: space-evenly;
+  justify-items: center;
+  max-block-size: 46rem;
+  margin-block: auto;
+  padding: 0.75rem 1rem;
+}
+
+.pn__top { display: grid; justify-items: center; gap: 0.25rem; }
+.pn__note { min-block-size: 1.3em; text-align: center; }
+.pn__note[data-waste] { color: var(--hot); }
+
+/* The beam: the held pair on the left end, the target on the right. The heavier end goes down. */
+.pn__scale { position: relative; inline-size: min(84cqw, 24rem); block-size: calc(var(--pan) + 4.75rem); }
+.pn__beam {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 3.75rem;
+  block-size: 4px;
+  border-radius: 2px;
+  background: var(--rod-2);
+  display: flex;
+  justify-content: space-between;
+  rotate: var(--tilt);
+  transition: rotate 520ms var(--clack);
+}
+.pn__pan { position: relative; display: flex; gap: 0.25rem; block-size: 4px; }
+.pn__pan > .bead { --d: var(--pan); translate: 0 calc(-1 * var(--pan) - 1px); transition: background-color 240ms linear; }
+.pn__pan--pair { min-inline-size: calc(var(--pan) * 2 + 0.25rem); }
+.pn__post { position: absolute; inset-inline-start: 50%; inset-block-end: 1.75rem; inline-size: 4px; block-size: 2rem; translate: -50% 0; border-radius: 2px; background: var(--rod); }
+.pn__post::after { content: ''; position: absolute; inset-block-end: 0; inset-inline-start: 50%; inline-size: 3.5rem; block-size: 4px; translate: -50% 0; border-radius: 2px; background: var(--rod); }
+.pn__word { position: absolute; inset-inline: 0; inset-block-end: 0; text-align: center; font-weight: 700; --casl: 1; color: var(--ink-2); line-height: 1.3; }
+.pn__word .t-figure { font-size: 1.125rem; color: var(--ink); margin-inline-end: 0.125rem; }
+.pn__scale[data-beam='level'] .pn__word,
+.pn__scale[data-beam='level'] .pn__word .t-figure { color: var(--hue); }
+
+/* The rod of numbers and, under it, the rod the two hands slide on. */
+.pn__rods { display: grid; gap: 0.125rem; touch-action: none; }
+.pn__rod,
+.pn__hands { position: relative; inline-size: calc(var(--cell) * var(--n)); }
+.pn__rod { block-size: calc(var(--cell) + 0.75rem); }
+.pn__hands { block-size: 2.75rem; }
+.pn__rod::before,
+.pn__hands::before { content: ''; position: absolute; inset-inline: -0.375rem; inset-block-start: 50%; block-size: 3px; translate: 0 -50%; border-radius: 2px; background: var(--rod); }
+
+.pn__bead {
+  --d: calc(var(--cell) * (0.64 + 0.2 * var(--t)));
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: calc(var(--cell) * (var(--at) + 0.5));
+  translate: -50% -50%;
+  font-size: calc(var(--d) * 0.44);
+  transition: scale 200ms var(--clack), background-color 260ms linear, color 260ms linear, box-shadow 200ms linear;
+}
+.pn__bead[data-held] { scale: 1.08; box-shadow: 0 0 0 max(1.5px, calc(var(--cell) * 0.03)) var(--well), 0 0 0 max(3px, calc(var(--cell) * 0.065)) var(--ink); }
+.pn__bead[data-found] { animation: pn-pop 560ms var(--clack); }
+@keyframes pn-pop { 30% { scale: 1.4; } }
+
+/* A hand: a bone bead under the bead it holds. Two hands close together sit side by side. */
+.pn__hand {
+  --d: 1.625rem;
+  --apart: calc((var(--right) - var(--left)) * var(--cell));
+  --push: max(0px, calc((var(--d) + 2px - var(--apart)) / 2));
+  position: absolute;
+  inset-block-start: 50%;
+  translate: -50% -50%;
+  padding: 0;
+  touch-action: none;
+  cursor: grab;
+  transition: inset-inline-start 260ms var(--clack), scale 160ms var(--clack);
+}
+.pn__hand[data-hand='left'] { inset-inline-start: calc(var(--cell) * (var(--left) + 0.5) - var(--push)); }
+.pn__hand[data-hand='right'] { inset-inline-start: calc(var(--cell) * (var(--right) + 0.5) + var(--push)); }
+/* A finger is wider than the bead. */
+.pn__hand::before { content: ''; position: absolute; inset: -0.625rem; border-radius: 50%; }
+
+.pn__keys { display: flex; justify-content: space-between; inline-size: min(100%, 26rem); }
+.pn__group { display: grid; grid-template-columns: auto auto; justify-items: center; gap: 0.25rem 0.5rem; }
+.pn__group .t-label { grid-column: 1 / -1; }
+.pn__key { inline-size: 3rem; padding: 0; }

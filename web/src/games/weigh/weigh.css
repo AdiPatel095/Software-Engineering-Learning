@@ -1,0 +1,63 @@
+/* Weigh in. Sizes come from the well the board sits in (cqw / cqh). */
+
+.weigh {
+  --d: min(max(3.75rem, 8cqh), calc((100cqw - 2rem) / var(--n) - 0.5rem));
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto auto;
+  align-content: space-evenly;
+  justify-items: center;
+  padding: 1rem;
+}
+
+/* The scale: a beam on a post. The heavier bead goes down. */
+.scale { position: relative; inline-size: min(78cqw, 24rem); block-size: calc(var(--d) + 4.5rem); }
+.scale__beam {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 2.25rem;
+  block-size: 4px;
+  border-radius: 2px;
+  background: var(--rod-2);
+  display: flex;
+  justify-content: space-between;
+  transform-origin: 50% 50%;
+  transition: rotate 620ms var(--clack);
+}
+.scale[data-tilt='left'] .scale__beam { rotate: -9deg; }
+.scale[data-tilt='right'] .scale__beam { rotate: 9deg; }
+.scale__pan { position: relative; inline-size: var(--d); block-size: 4px; }
+.scale__pan > .bead { --d: inherit; position: absolute; inset-block-end: 4px; inset-inline-start: 0; inline-size: var(--d); block-size: var(--d); animation: pan-drop 340ms var(--clack); }
+@keyframes pan-drop { from { translate: 0 -2.5rem; opacity: 0; } }
+.scale__post { position: absolute; inset-inline-start: 50%; inset-block-end: 0; inline-size: 4px; block-size: 2.25rem; translate: -50% 0; border-radius: 2px; background: var(--rod); }
+.scale__post::after { content: ''; position: absolute; inset-block-end: 0; inset-inline-start: 50%; inline-size: 3.5rem; block-size: 4px; translate: -50% 0; border-radius: 2px; background: var(--rod); }
+
+.weigh__tray { display: flex; justify-content: center; gap: 0.5rem; inline-size: 100%; }
+.weigh__col { display: grid; justify-items: center; gap: 0.25rem; inline-size: var(--d); transition: opacity 200ms linear; }
+.weigh__col[data-away] { opacity: 0.28; }
+.weigh__col .bead { --d: inherit; inline-size: var(--d); block-size: var(--d); }
+
+/* What the worst answer would leave, if the picked bead were weighed against this one. */
+.weigh__leaves { block-size: 1.125rem; font-size: 0.875rem; color: var(--ink); }
+.weigh__leaves[data-known] { color: var(--ink-3); font-weight: 600; font-size: 0.75rem; --casl: 0; }
+
+/* The ranks a bead can still take: heaviest at the top. */
+.weigh__ladder { display: flex; flex-direction: column-reverse; gap: 4px; padding-block-start: 0.125rem; }
+.weigh__ladder i {
+  inline-size: calc(var(--d) * 0.3);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--rod);
+  opacity: 0.5;
+  transition: background-color 260ms linear, opacity 260ms linear, scale 260ms var(--clack);
+  scale: 0.45;
+}
+.weigh__ladder i[data-on] {
+  /* Each rung carries the color the bead will have if it lands there. */
+  background: oklch(calc(0.93 - 0.29 * var(--k) / (var(--n) - 1)) calc(0.105 + 0.085 * var(--k) / (var(--n) - 1)) calc(100 - 150 * var(--k) / (var(--n) - 1)));
+  opacity: 1;
+  scale: 1;
+}
+
+.weigh__key { display: none; }

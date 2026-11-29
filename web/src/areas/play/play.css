@@ -1,0 +1,122 @@
+.play { gap: 1.25rem; }
+
+.play__head { display: grid; gap: 0.375rem; }
+.play__head .t-quiet { max-inline-size: 52ch; }
+.play__standing { display: flex; align-items: baseline; gap: 0.375rem; }
+.play__stated { max-inline-size: 52ch; text-wrap: pretty; }
+.play__standing .t-figure { font-size: 1.5rem; color: var(--hue); }
+
+/* A unit: its name, then a rod with a bead per idea. Open, it lists the ideas. */
+.units { display: grid; gap: 0.25rem; }
+.unit__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0.375rem 0.75rem; inline-size: 100%; padding: 0.75rem 0 0.5rem; }
+.unit__title { text-wrap: balance; }
+.unit[data-open] .unit__title { color: var(--hue); }
+.unit__rod { grid-column: 1 / -1; --d: 1.125rem; gap: 0.375rem; }
+.unit__mastery { margin-inline-start: auto; padding-inline-start: 0.625rem; background: var(--ground); }
+
+.unit__ideas { display: grid; padding: 0.125rem 0 1rem; }
+.idea { display: grid; }
+.idea__open { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.875rem; align-items: center; inline-size: 100%; min-block-size: 3.5rem; }
+.idea__open > svg { color: var(--ink-3); }
+.idea__text { display: grid; gap: 0.0625rem; min-inline-size: 0; }
+.idea__title { font-weight: 700; line-height: 1.3; }
+.idea__hook { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* How the idea stands for this learner: the word carries it, the color only repeats it. */
+.idea__kind { font-weight: 800; color: var(--ink); }
+.idea[data-kind='lacking'] .idea__kind { color: var(--hue); }
+.idea[data-kind='have'] .idea__title { color: var(--ink-2); }
+.idea__fold { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.875rem; align-items: center; inline-size: 100%; min-block-size: 3.25rem; }
+.idea__fold .bead { font-size: 0.8125rem; }
+.idea__games { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0 0 0.75rem 2.625rem; }
+
+/* A game, where it is listed: a long bead in the track's color. */
+.gamekey {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2.5rem;
+  padding: 0 0.875rem 0 0.75rem;
+  border-radius: 1.25rem;
+  background: var(--hue);
+  color: var(--well);
+  font-weight: 820;
+  --casl: 1;
+  transition: scale 160ms var(--clack);
+}
+button.gamekey:active { scale: 0.96; }
+.gamekey .t-label { color: color-mix(in oklch, var(--well), var(--hue) 22%); font-weight: 650; --casl: 0; }
+.gamekey__marks { display: inline-flex; gap: 0.125rem; }
+.gamekey__marks i { inline-size: 0.4375rem; block-size: 0.4375rem; border-radius: 50%; box-shadow: inset 0 0 0 1.5px color-mix(in oklch, var(--well), var(--hue) 30%); }
+.gamekey__marks i:not([data-marks='0']) { background: var(--well); box-shadow: none; }
+.gamekey--waiting { background: none; box-shadow: inset 0 0 0 2px var(--rod); color: var(--ink-2); font-weight: 600; --casl: 0; }
+.gamekey--waiting .t-label { color: var(--ink-3); }
+
+/* ---------- an idea's sheet ---------- */
+.sheetcol { display: grid; gap: 1.375rem; }
+.sheetcol__games { display: grid; gap: 0.875rem; }
+.sheetcol__prove { display: grid; gap: 0.375rem; justify-items: start; }
+.sheetcol__prove .press { white-space: normal; text-align: start; block-size: auto; padding-block: 0.5rem; line-height: 1.3; }
+.stands { max-inline-size: 64ch; text-wrap: pretty; }
+.stands__kind { font-weight: 830; --casl: 1; }
+.stands[data-kind='lacking'] .stands__kind { color: var(--hue); }
+.stands[data-kind='have'] .stands__kind { color: var(--t-projects); }
+/* Where the idea showed in the learner's own work: a rod down its left edge, no box. */
+.ownwork { display: grid; gap: 0.375rem; max-inline-size: 64ch; padding-inline-start: 0.875rem; box-shadow: inset 3px 0 0 var(--rod); }
+.ownwork__then { margin-block-start: 0.375rem; }
+.ownwork__said { font-style: normal; --slnt: -8; }
+/* The ways in the chooser recommends, best first. */
+.waysin { display: grid; gap: 0.5rem; }
+.waysin > .t-quiet { max-inline-size: 64ch; text-wrap: pretty; }
+.waysin > ul { display: grid; }
+.wayrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.875rem; align-items: center; inline-size: 100%; min-block-size: 3.5rem; padding: 0.375rem 0; color: var(--ink); }
+.wayrow .bead { transition: scale 200ms var(--clack); }
+.wayrow:active .bead { scale: 0.92; }
+.wayrow__text { display: grid; gap: 0.0625rem; min-inline-size: 0; }
+.wayrow__label { font-weight: 760; --casl: 1; line-height: 1.3; }
+.notes { display: grid; gap: 0.875rem; justify-items: start; }
+.notes .pick { inline-size: 100%; }
+.notes__body { display: grid; gap: 0.75rem; max-inline-size: 64ch; inline-size: 100%; }
+.notes__takeaway { font-weight: 720; color: var(--hue); }
+.sheetcol__keys { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.sheetcol__say { display: grid; gap: 0.375rem; }
+.sayrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.75rem; align-items: center; inline-size: 100%; min-block-size: 3rem; color: var(--ink); }
+.sayrow > svg { color: var(--hue); }
+
+/* ---------- questions ---------- */
+.checks { display: grid; gap: 0.75rem; align-content: start; max-inline-size: 48rem; margin-inline: auto; padding: calc(var(--top) + 0.5rem) 0 2.5rem; }
+.checks__head { display: flex; align-items: center; gap: 0.25rem; padding: 0 0.5rem; }
+.checks__head h1 { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.checks__rod { --step: min(1.75rem, calc(100cqw / (var(--n) + 2))); container-type: inline-size; position: relative; block-size: 1.5rem; margin: 0 var(--gutter); }
+.checks__rod::before { content: ''; position: absolute; inset-inline: 0; inset-block-start: 50%; block-size: 3px; translate: 0 -50%; border-radius: 2px; background: var(--rod); }
+.checks__bead {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: calc(100% - (var(--n) - var(--i)) * var(--step));
+  inline-size: calc(var(--step) - 0.25rem);
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: var(--rod-2);
+  transition: inset-inline-start 460ms var(--clack), background-color 200ms linear;
+}
+.checks__bead[data-state='here'] { background: var(--ink); }
+.checks__bead[data-state='right'] { inset-inline-start: calc(var(--i) * var(--step)); background: var(--hue); }
+.checks__bead[data-state='wrong'] { inset-inline-start: calc(var(--i) * var(--step)); background: var(--hot); }
+.checks__body { display: grid; gap: 1rem; justify-items: start; padding: 0.5rem var(--gutter) 0; }
+.checks__body .code { inline-size: 100%; }
+.checks__prompt { font-size: 1.1875rem; line-height: 1.4; font-weight: 620; text-wrap: pretty; }
+.checks__keys { display: flex; gap: 0.75rem; min-block-size: 3rem; }
+.options { display: grid; inline-size: 100%; }
+.option { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.875rem; align-items: start; inline-size: 100%; padding: 0.625rem 0; color: var(--ink); }
+.option .bead { transition: background-color 200ms linear, scale 200ms var(--clack); }
+.option__text { display: grid; gap: 0.375rem; padding-block-start: 0.25rem; line-height: 1.4; }
+.option__why { color: var(--ink-2); font-size: 0.9375rem; }
+.option--off { opacity: 0.42; }
+.option--wrong .option__text > :first-child { text-decoration: line-through; text-decoration-color: var(--hot); text-decoration-thickness: 2px; }
+
+@media (min-width: 900px) {
+  .play { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); column-gap: 4rem; grid-template-areas: 'tracks tracks' 'head units'; padding-block-start: 2.5rem; }
+  .play > .trackpick { grid-area: tracks; }
+  .play__head { grid-area: head; align-content: start; position: sticky; inset-block-start: 2.5rem; align-self: start; }
+  .units { grid-area: units; max-inline-size: 52rem; }
+}

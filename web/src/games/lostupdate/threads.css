@@ -1,0 +1,86 @@
+/* Threads as columns of steps (Threads.tsx). The columns share the width of the well. A rod is as long as it
+   is given; steps that have run stand at its top and the rest wait at its bottom, so a longer rod is a longer
+   slide. When the rod is short the steps thin down until `--slots` of them fit. */
+
+.thd {
+  --cw: calc((100cqw - 1.5rem) / var(--cols));
+  /* The height of one step, as a share of the rod. */
+  --ph: min(calc(100% / var(--slots)), 2.875rem);
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  min-block-size: 0;
+  block-size: 100%;
+  font-size: clamp(0.6875rem, calc(var(--cw) * 0.105), 0.9375rem);
+}
+
+.thd__col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-block-size: 0;
+  block-size: 100%;
+  text-align: center;
+  touch-action: none;
+}
+.thd__name { font-size: 0.9375rem; line-height: 1.2; font-weight: 800; --casl: 1; color: var(--ink); transition: color 200ms linear; }
+.thd__note { min-block-size: 1.3em; font-size: max(0.6875rem, 0.85em); line-height: 1.3; font-weight: 560; color: var(--ink-3); white-space: nowrap; }
+.thd__col[data-mood='idle'] .thd__name { color: var(--ink-3); }
+.thd__col[data-hot] .thd__name, .thd__col[data-hot] .thd__note { color: var(--hot); }
+
+/* The rod. */
+.thd__rod { position: relative; flex: 1; min-block-size: 0; inline-size: 100%; }
+.thd__rod::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  inline-size: 3px;
+  translate: -50% 0;
+  border-radius: 2px;
+  background: var(--rod);
+}
+
+/* A step: a long bead on the rod. */
+.thd__pill {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: calc(var(--i) * var(--ph));
+  inline-size: min(calc(100% - 0.5rem), 11.5em);
+  block-size: calc(var(--ph) - 0.25rem);
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  padding: 0 0.25em;
+  border-radius: 999px;
+  background: var(--rod);
+  color: var(--ink-2);
+  font-size: inherit;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: inset-block-start 340ms var(--clack), background-color 180ms linear, color 180ms linear, inline-size 220ms var(--settle), translate 220ms var(--settle), scale 160ms var(--clack), opacity 200ms linear;
+}
+.thd__pill[data-bank='todo'] { inset-block-start: calc(100% - var(--i) * var(--ph)); }
+.thd__pill[data-state='next'] { background: var(--ink); color: var(--well); --casl: 1; }
+.thd__pill[data-state='done'] { background: var(--hue); color: var(--well); }
+.thd__pill[data-state='asleep'] { background: var(--well); box-shadow: inset 0 0 0 2px var(--rod-2); color: var(--ink-2); }
+.thd__col[data-hot] .thd__pill[data-state='asleep'] { background: var(--hot); box-shadow: none; color: var(--well); }
+/* A thread that has not been started: its steps are there, faintly. */
+.thd__col[data-mood='idle'] .thd__pill { background: color-mix(in oklch, var(--rod), var(--well) 60%); color: var(--ink-3); }
+button.thd__col:active .thd__pill[data-state='next'] { scale: 0.94; }
+
+/* A lock and what runs while it is held close up into one long bead: to every other thread it is one step. */
+.thd__pill[data-kind='lock'] { block-size: calc(var(--ph) - 2px); border-radius: 1.25rem 1.25rem 0.3125rem 0.3125rem; }
+.thd__pill[data-inside] { block-size: calc(var(--ph) - 2px); border-radius: 0.3125rem; }
+.thd__pill[data-kind='unlock'] { border-radius: 0.3125rem 0.3125rem 1.25rem 1.25rem; }
+
+/* A place where a step can be put. */
+.thd__pill[data-kind='seat'] { background: var(--well); box-shadow: inset 0 0 0 2px var(--rod); color: var(--ink-3); }
+
+/* While the program is edited, a step answers to the finger. */
+button.thd__pill { cursor: pointer; touch-action: none; background: var(--rod-2); color: var(--well); }
+button.thd__pill[data-kind='seat'] { background: var(--well); color: var(--ink-3); }
+.thd__pill[data-on], button.thd__pill[data-on] { background: var(--ink); color: var(--well); --casl: 1; }
+button.thd__pill:active { scale: 0.95; }
+button.thd__pill[data-held] { z-index: 2; scale: 1.06; transition: background-color 180ms linear, scale 160ms var(--clack); box-shadow: 0 0 0 3px var(--well), 0 0 0 5px var(--ink); }

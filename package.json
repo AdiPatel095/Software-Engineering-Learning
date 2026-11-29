@@ -1,0 +1,17 @@
+{
+  "name": "software-engineering-learning",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "SEL web app sources. tsc is the only build tool; `cargo run --release` builds and serves everything. With a personal overlay (tools/personal.mjs), typecheck and test run on the merged tree; the :public scripts run on the checkout alone.",
+  "scripts": {
+    "typecheck": "node tools/personal.mjs run \"tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json\"",
+    "typecheck:public": "node tools/personal.mjs run --public \"tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json\"",
+    "build": "tsc -p tsconfig.json",
+    "test": "node tools/personal.mjs run \"node --disable-warning=ExperimentalWarning --test 'tests/**/*.test.ts'\"",
+    "test:public": "node tools/personal.mjs run --public \"node --disable-warning=ExperimentalWarning --test 'tests/**/*.test.ts'\""
+  },
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
+}

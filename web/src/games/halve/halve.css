@@ -1,0 +1,28 @@
+/* Halve. The rod spans the well and stands for what is left of the row. */
+
+.hv {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto auto;
+  align-content: space-evenly;
+  padding: 1rem 1.25rem;
+  outline: none;
+}
+.hv__field { display: grid; gap: 0.375rem; }
+.hv__rod { position: relative; block-size: 7rem; margin-inline: 1.375rem; touch-action: none; cursor: ew-resize; }
+.hv__rod::before { content: ''; position: absolute; inset-inline: -1.375rem; inset-block-end: 1.375rem; block-size: 3px; translate: 0 50%; border-radius: 2px; background: var(--rod); }
+.hv__seat { position: absolute; inset-inline-start: calc(var(--x) * 100%); inset-block-end: 1.375rem; inline-size: 0.5rem; block-size: 0.5rem; translate: -50% 50%; border-radius: 50%; background: var(--rod-2); }
+.hv__probe { position: absolute; inset-inline-start: calc(var(--x) * 100%); inset-block-end: 0; translate: -50% 0; display: grid; justify-items: center; gap: 0.5rem; pointer-events: none; transition: inset-inline-start 120ms var(--settle); }
+.hv__probe .bead { --d: 2.75rem; transition: scale 200ms var(--clack); }
+.hv__at { font-size: 1.5rem; white-space: nowrap; }
+.hv__probe[data-said] .hv__at { --casl: 1; color: var(--hue); }
+.hv__probe[data-said='no'] .hv__at { color: var(--hot); }
+.hv__probe[data-said] .bead { scale: 0.82; }
+.hv__ends { display: flex; justify-content: space-between; }
+
+.hv__row { position: relative; block-size: 0.5rem; margin-block-start: 0.75rem; border-radius: 0.25rem; background: var(--rod); overflow: hidden; }
+.hv__row i { position: absolute; inset-block: 0; inset-inline-start: calc(var(--from) * 100%); inline-size: max(3px, calc((var(--to) - var(--from)) * 100%)); border-radius: 0.25rem; background: var(--hue); transition: inset-inline-start 560ms var(--settle), inline-size 560ms var(--settle); }
+
+.hv__keys { display: flex; justify-content: center; gap: 0.5rem; }
+.hv__keys .press[data-kind='quiet'] { inline-size: 3rem; padding: 0; font-size: 1.375rem; }

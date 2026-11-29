@@ -1,0 +1,43 @@
+/* Majority. One rod of nodes that the network cuts into groups; the rule on a rod underneath. */
+
+.mj {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto auto auto auto;
+  align-content: space-evenly;
+  justify-items: center;
+  padding: 1rem;
+}
+
+/* A node's seat is a cell wide; a cut opens part of a cell between two groups. */
+.mj__rod { --cell: min(5.5rem, calc((100cqw - 2rem) / var(--cells)), 17cqh); position: relative; inline-size: 100%; block-size: calc(var(--cell) * 0.94 + 1.75rem); }
+.mj__node {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: calc(50% + (var(--x) - var(--mid)) * var(--cell));
+  inline-size: var(--cell);
+  display: grid;
+  justify-items: center;
+  gap: calc(0.25rem + var(--cell) * 0.1);
+  transition: inset-inline-start 480ms var(--clack);
+}
+/* Each node carries its own length of rod: neighbors in a group join up, and a cut is a break in it. */
+.mj__node::before { content: ''; position: absolute; inset-inline: 0; inset-block-end: calc(var(--cell) * 0.42 - 1.5px); block-size: 3px; background: var(--rod); }
+.mj__node .bead { --d: calc(var(--cell) * 0.84); transition: background-color 220ms linear, box-shadow 220ms linear; }
+.mj__node[data-role='leader'] .bead { box-shadow: 0 0 0 calc(var(--cell) * 0.05) var(--well), 0 0 0 calc(var(--cell) * 0.1) var(--ink); }
+.mj[data-split] .mj__node[data-role='leader'] .bead, .mj[data-split] .mj__node[data-role='in'] .bead { --fill: var(--hot); }
+.mj__node[data-role='dead'] .bead { background: var(--well); }
+.mj__tag { block-size: 1.125rem; line-height: 1.125rem; font-size: max(0.75rem, min(0.8125rem, calc(var(--cell) * 0.3))); font-weight: 780; color: var(--ink); --casl: 1; white-space: nowrap; }
+.mj[data-split] .mj__tag { color: var(--hot); }
+
+.mj__words { display: grid; justify-items: center; gap: 0.125rem; text-align: center; }
+.mj__said { min-block-size: 2.7em; display: grid; place-items: center; text-wrap: balance; max-inline-size: 26rem; font-size: 0.875rem; line-height: 1.3; font-weight: 560; color: var(--ink-2); }
+.mj__said[data-hot] { color: var(--hot); font-weight: 760; }
+.mj__sum { visibility: hidden; }
+.mj__sum[data-on] { visibility: visible; }
+.mj__sum .t-figure { font-size: 1.375rem; }
+
+.mj__rule { display: grid; gap: 0.125rem; inline-size: min(100%, 26rem); transition: opacity 200ms linear; }
+.mj__rule > .t-label { text-align: center; }
+.mj__rule[data-locked] { pointer-events: none; opacity: 0.5; }

@@ -1,0 +1,55 @@
+/* Nines. The path is one rod; a second copy of a part hangs on a loop under it. */
+
+.nn {
+  --cell: min(11rem, calc((100cqw - 1.25rem) / var(--n)));
+  --d: min(calc(var(--cell) * 0.52), 11.5cqh, 5.75rem);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto auto;
+  align-content: space-evenly;
+  justify-items: center;
+  padding: 1rem 0.625rem;
+}
+
+.nn__top { display: grid; justify-items: center; gap: 0.5rem; }
+.nn__target { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 0.4rem; text-align: center; }
+.nn__target .t-figure { font-size: 1.25rem; color: var(--ink-2); transition: color 200ms linear; }
+.nn__target[data-met] .t-figure { color: var(--hue); }
+
+.nn__path { display: grid; grid-template-columns: repeat(var(--n), var(--cell)); }
+.nn__part { position: relative; display: grid; justify-items: center; align-content: start; gap: 0.25rem; padding-block: 0.25rem; border-radius: 1rem; }
+.nn__name { white-space: nowrap; }
+.nn__beads { position: relative; display: grid; justify-items: center; gap: calc(var(--d) * 0.14); inline-size: 100%; }
+/* The rod runs through the top bead of every part, unbroken from one end of the path to the other. */
+.nn__beads::before { content: ''; position: absolute; inset-inline: 0; inset-block-start: calc(var(--d) * 0.5 - 1.5px); block-size: 3px; background: var(--rod); }
+/* The loop a second copy hangs on. */
+.nn__beads::after {
+  content: '';
+  position: absolute;
+  inset-inline: calc(50% - var(--d) * 0.82);
+  inset-block: calc(var(--d) * 0.5) calc(var(--d) * 0.5 - 1.5px);
+  border: 3px solid var(--rod);
+  border-block-start: 0;
+  border-radius: 0 0 calc(var(--d) * 0.4) calc(var(--d) * 0.4);
+  opacity: 0;
+  transition: opacity 200ms linear;
+}
+.nn__part[data-on] .nn__beads::after { opacity: 1; }
+.nn__beads .bead { --d: inherit; inline-size: var(--d); block-size: var(--d); z-index: 1; }
+.nn__copy { transition: scale 220ms var(--clack); }
+.nn__copy[data-state='seat'] { scale: 0.82; }
+.nn__part:active .nn__copy { scale: 0.92; }
+/* The failover in front of a pair: a small bead on the rod. */
+.nn__beads .nn__switch { --fill: var(--ink); position: absolute; inset-block-start: calc(var(--d) * 0.3); inset-inline-start: calc(50% - var(--d) * 1.02); inline-size: calc(var(--d) * 0.4); block-size: calc(var(--d) * 0.4); animation: nn-in 300ms var(--clack); }
+@keyframes nn-in { from { scale: 0; } }
+
+.nn__up { font-size: max(0.8125rem, min(1.125rem, calc(var(--cell) * 0.19))); color: var(--ink-2); transition: color 200ms linear; }
+.nn__part[data-on] .nn__up { color: var(--ink); }
+/* What a second copy costs: beads that light when they are spent. */
+.nn__price { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.1875rem; max-inline-size: calc(var(--cell) * 0.8); min-block-size: 0.625rem; }
+.nn__price i { inline-size: 0.5625rem; aspect-ratio: 1; border-radius: 50%; background: var(--rod-2); transition: background-color 200ms linear, scale 260ms var(--clack); }
+.nn__part[data-on] .nn__price i { background: var(--hue); scale: 1.12; }
+
+.nn__foot { display: flex; align-items: center; justify-content: center; gap: 1.5rem; }
+.nn__spent .t-figure { font-size: 1.75rem; }

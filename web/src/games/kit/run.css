@@ -1,0 +1,118 @@
+/* The runner: a game takes the whole screen. On a phone it stacks (count, goal, board, keys); on a wide
+   window the board takes the right and everything said about it stands on the left. */
+
+.run {
+  display: grid;
+  /* One column that never grows past the screen, whatever a row holds. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  block-size: 100dvh;
+  padding: var(--top) 0 var(--bottom);
+  position: relative;
+}
+
+.run__head { display: flex; align-items: center; gap: 0.25rem; padding: 0.375rem 0.5rem; }
+.run__key { display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; border-radius: 50%; color: var(--ink-2); flex: none; }
+.run__name { flex: 1; min-inline-size: 0; }
+.run__name h1, .run__name p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* The levels: a short rod of beads. Hollow is unsolved; the fill grows with the marks; the ring is where you are. */
+.run__levels { display: flex; gap: 0.375rem; padding: 0 0.5rem; }
+/* A game with many levels: its beads take a row of their own under the name. */
+.run__head[data-many] { flex-wrap: wrap; }
+.run__head[data-many] .run__levels { order: 1; flex: 0 0 100%; flex-wrap: wrap; justify-content: center; padding-block: 0.125rem 0.25rem; }
+.run__level { display: block; inline-size: 1rem; block-size: 1rem; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--rod-2); position: relative; }
+.run__level::after { content: ''; position: absolute; inset: -0.75rem -0.1875rem; }
+.run__level[data-marks='1'] { background: radial-gradient(circle, var(--hue) 0 38%, transparent 40%); }
+.run__level[data-marks='2'] { background: radial-gradient(circle, var(--hue) 0 56%, transparent 58%); }
+.run__level[data-marks='3'] { background: var(--hue); box-shadow: none; }
+.run__level[data-here] { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.run__count { padding: 0.25rem var(--gutter) 0; }
+.run__figure { display: flex; align-items: baseline; gap: 0.5rem; margin-block-end: 0.375rem; }
+.run__figure .t-figure { font-size: 2.25rem; min-inline-size: 1.25ch; }
+.run__par { margin-inline-start: auto; }
+.rail { display: grid; gap: 0.125rem; }
+.rail__each { margin-block-start: 0.125rem; }
+
+.run__say { display: grid; gap: 0.375rem; padding: 0.75rem var(--gutter) 0.625rem; }
+.run__goal { font-size: 1.0625rem; line-height: 1.35; font-weight: 600; text-wrap: balance; }
+.run__how { font-size: 0.9375rem; line-height: 1.4; color: var(--ink-2); text-wrap: pretty; }
+.run__how[data-hint] { color: var(--ink); }
+
+/* The well the game is played in. A board sizes its pieces from this box (cqw / cqh). */
+.run__board {
+  position: relative;
+  margin: 0 0.625rem;
+  min-block-size: 0;
+  border-radius: 1.75rem;
+  background: var(--well);
+  container-type: size;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.run__foot { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 0.25rem calc(var(--gutter) - 0.5rem) 0.375rem; min-block-size: 3.5rem; align-items: center; }
+
+/* The one figure a board keeps in view. */
+.readout { display: grid; justify-items: center; gap: 0.125rem; text-align: center; }
+.readout .t-figure { font-size: clamp(2.25rem, 13cqw, 3.75rem); }
+
+/* ---------- the call: the fewest the level can take, said before the board is shown ---------- */
+.call { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 1rem; padding: 1.5rem; text-align: center; }
+.call__ask { font-size: 1.3125rem; font-weight: 760; --casl: 1; text-wrap: balance; max-inline-size: 24ch; }
+.call__n { inline-size: 8rem; min-block-size: 4rem; text-align: center; font-size: 2.25rem; font-weight: 860; }
+
+/* ---------- what a run came to ---------- */
+.result {
+  padding: 0.875rem var(--gutter) 0.75rem;
+  display: grid;
+  gap: 0.5rem;
+  animation: result-rise 420ms var(--settle);
+}
+@keyframes result-rise { from { translate: 0 1.5rem; opacity: 0; } }
+.result__marks { display: flex; gap: 0.5rem; }
+.result__mark { --d: 1.75rem; --fill: var(--hue); }
+.result__mark:not([data-on]) { background: none; box-shadow: inset 0 0 0 2px var(--rod-2); }
+.result__mark:not([data-on])::after { display: none; }
+.result__mark[data-on] { animation: mark-land 520ms var(--clack) backwards; animation-delay: calc(var(--i) * 130ms + 120ms); }
+@keyframes mark-land { from { translate: 6rem 0; opacity: 0; } }
+.result__line { font-size: 1.3125rem; font-weight: 830; --casl: 1; line-height: 1.2; }
+.result__insight { color: var(--ink-2); max-inline-size: 60ch; text-wrap: pretty; }
+.result__keys { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-block-start: 0.25rem; }
+
+/* ---------- the idea, said after it has been played ---------- */
+.idea { display: grid; gap: 1.125rem; }
+.idea__principle { font-size: 1.125rem; line-height: 1.5; text-wrap: pretty; max-inline-size: 62ch; }
+.idea__room { display: grid; gap: 0.25rem; color: var(--ink-2); max-inline-size: 62ch; }
+.idea__marks { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+.idea__level { display: inline-flex; align-items: center; gap: 0.5rem; }
+
+.growth { display: grid; gap: 0.25rem; }
+.growth svg { inline-size: 100%; block-size: auto; max-inline-size: 30rem; overflow: visible; }
+.growth__axis { stroke: var(--rod); stroke-width: 2; stroke-linecap: round; }
+.growth__curve { fill: none; stroke: var(--rod-2); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1 5; }
+.growth__yours { fill: none; stroke: var(--hue); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.growth__bead { fill: var(--hue); stroke: var(--lift); stroke-width: 2; }
+.growth__name { fill: var(--ink-2); font-size: 10px; font-weight: 600; }
+.growth__tick { fill: var(--ink-3); font-size: 10px; font-weight: 600; }
+
+@media (min-width: 900px) {
+  .run {
+    grid-template-columns: minmax(19rem, 26rem) minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-areas: 'head board' 'count board' 'goal board' 'foot board';
+    column-gap: 0.5rem;
+    padding: 1rem 1rem 1rem 0.5rem;
+  }
+  .run__head { grid-area: head; }
+  .run__head[data-many] .run__levels { justify-content: flex-start; padding-inline-start: 3rem; }
+  .run__count { grid-area: count; padding-block-start: 1.5rem; }
+  .run__say { grid-area: goal; gap: 0.625rem; padding-block-start: 1.25rem; }
+  .run__goal { font-size: 1.3125rem; }
+  .run__how { font-size: 1.0625rem; }
+  .run__board { grid-area: board; margin: 0; }
+  .run__foot, .result { grid-area: foot; align-self: start; }
+  .run__foot { justify-content: flex-start; gap: 0.25rem; }
+  .run__figure .t-figure { font-size: 3.75rem; }
+}

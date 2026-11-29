@@ -1,0 +1,64 @@
+/* Lost update. The counter x stands over the threads; a rod runs from it to each thread's own copy, and on
+   down through that thread's steps. */
+
+.lu {
+  --mem: clamp(5.75rem, 19cqh, 7.5rem);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  padding: 1rem 0.75rem 0.75rem;
+}
+.lu .readout .t-figure { font-size: clamp(2rem, 11cqw, 3.25rem); }
+
+/* The counter, the copies and the steps are one piece. It is as tall as its longest thread needs. */
+.lu__machine {
+  align-self: center;
+  display: grid;
+  grid-template-rows: var(--mem) minmax(0, 1fr);
+  min-block-size: 0;
+  block-size: min(100%, calc(var(--mem) + (var(--most) + 2.5) * 2.875rem));
+  /* On a wide well the threads stand together instead of drifting to the edges. */
+  justify-self: center;
+  inline-size: min(100%, calc(var(--cols) * 15rem));
+}
+
+.lu__mem { position: relative; }
+/* The rods end in the middle of each copy; a stub carries on from there into the thread's steps. */
+.lu__bus { position: absolute; inset: 0 0 1.5rem; inline-size: 100%; block-size: calc(100% - 1.5rem); overflow: visible; }
+.lu__bus line { stroke: var(--rod); stroke-width: 3; stroke-linecap: round; }
+.lu__x { --d: 3rem; position: absolute; inset-inline-start: 50%; inset-block-start: 0; translate: -50% 0; transition: background-color 220ms linear; }
+.lu__name { position: absolute; inset-inline-start: calc(50% + 2.125rem); inset-block-start: 0.75rem; font-size: 1.25rem; line-height: 1.2; font-weight: 830; --casl: 1; color: var(--ink-2); }
+
+/* A thread: its name and what it last read, beside the bead that is its own copy of x. */
+.lu__thread { position: absolute; inset-block-end: 0.375rem; inset-inline-start: calc((var(--j) + 0.5) * 100% / var(--cols)); translate: -50% 0; }
+.lu__thread::before { content: ''; position: absolute; inset-inline-start: 50%; inset-block: 50% -0.375rem; inline-size: 3px; translate: -50% 0; background: var(--rod); }
+.lu__reg { --d: 2.25rem; transition: background-color 220ms linear; }
+.lu__reg[data-state='seat'] { background: var(--well); }
+/* The name stands on the outer side, clear of the rod that comes down from x. */
+.lu__who { position: absolute; inset-inline-end: calc(100% + 0.375rem); inset-block-start: 50%; translate: 0 -50%; display: grid; justify-items: end; line-height: 1.15; white-space: nowrap; }
+.lu__thread[data-side='right'] .lu__who { inset-inline: calc(100% + 0.375rem) auto; justify-items: start; }
+.lu__who b { font-size: 0.9375rem; font-weight: 800; --casl: 1; }
+.lu__who span { min-block-size: 1.15em; font-size: 0.75rem; font-weight: 560; color: var(--ink-3); }
+
+/* A value on its way along the rod. */
+.lu__fly {
+  --d: 1.375rem;
+  position: absolute;
+  inset-inline-start: var(--x1);
+  inset-block-start: var(--y1);
+  translate: -50% -50%;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+  animation: lu-fly 440ms var(--settle);
+}
+@keyframes lu-fly {
+  from { inset-inline-start: var(--x0); inset-block-start: var(--y0); opacity: 1; }
+  85% { opacity: 1; }
+  to { inset-inline-start: var(--x1); inset-block-start: var(--y1); opacity: 0; }
+}
+
+.lu__foot { display: grid; justify-items: center; align-content: start; gap: 0.375rem; min-block-size: 4.75rem; }
+.lu__said { min-block-size: 1.3em; text-align: center; }

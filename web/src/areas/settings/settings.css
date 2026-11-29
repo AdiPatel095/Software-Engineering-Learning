@@ -1,0 +1,18 @@
+.settings { gap: 2.25rem; max-inline-size: 46rem; }
+.settings__head { display: flex; align-items: center; gap: 0.25rem; }
+.settings__back { margin-inline-start: -0.75rem; }
+.settings__part { display: grid; gap: 0.875rem; justify-items: start; }
+.settings__part > * { max-inline-size: 100%; }
+.settings__part > .tally, .settings__part > .field, .settings__part > .aims { inline-size: 100%; }
+.settings__row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.settings__row select.input { inline-size: auto; min-inline-size: 11rem; }
+.settings__goal { display: flex; align-items: baseline; gap: 0.5rem; }
+.settings__goal .t-figure { font-size: 2.25rem; }
+.settings__bad { color: var(--hot); font-weight: 600; }
+.settings__pair { display: grid; gap: 0.375rem; inline-size: 100%; }
+.settings__pair .t-code { white-space: pre-wrap; overflow-wrap: anywhere; padding: 0.625rem 0.875rem; border-radius: 0.875rem; background: var(--well); }
+
+.aims { display: grid; gap: 1.5rem; }
+.aim { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.625rem; }
+.aim__name { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; }
+@media (min-width: 900px) { .settings__back { display: none; } .settings { padding-block-start: 3rem; margin-inline: 0; padding-inline-start: max(var(--gutter), calc((100% - 78rem) / 2 + var(--gutter))); } }

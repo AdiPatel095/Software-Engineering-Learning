@@ -1,0 +1,54 @@
+/* Fit the line. A square plane in the well; everything on it is placed in hundredths of its side. */
+
+.lf {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto auto;
+  align-content: space-evenly;
+  justify-items: center;
+  padding: 1rem;
+}
+
+.lf__plot {
+  position: relative;
+  inline-size: min(100cqw - 4rem, 100cqh - 13.5rem);
+  aspect-ratio: 1;
+  container-type: size;
+}
+
+.lf__lines { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
+.lf__lines * { vector-effect: non-scaling-stroke; }
+/* The two rods the knobs ride. */
+.lf__upright { stroke: var(--rod); stroke-width: 0.1875rem; stroke-linecap: round; }
+.lf__line { stroke: var(--hue); stroke-width: 0.25rem; stroke-linecap: round; }
+/* A miss: a rod from the point to the line. Under squared loss it counts as the square built on it. */
+.lf__miss { stroke: var(--rod-2); stroke-width: 0.1875rem; stroke-linecap: round; }
+.lf__square { fill: var(--rod); fill-opacity: 0.3; }
+
+.lf__point,
+.lf__knob {
+  position: absolute;
+  inset-inline-start: calc(var(--x) * 1%);
+  inset-block-start: calc(var(--y) * 1%);
+  translate: -50% -50%;
+}
+.lf__point { --d: clamp(0.75rem, 3.6cqw, 1.5rem); transition: background-color 160ms linear; }
+
+.lf__knob {
+  --d: clamp(2rem, 9cqw, 3.25rem);
+  --fill: var(--hue);
+  touch-action: none;
+  cursor: ns-resize;
+  z-index: 2;
+}
+/* The finger gets more than the bead shows. */
+.lf__knob::before { content: ''; position: absolute; inset: -0.5rem; border-radius: 50%; }
+.lf__knob[data-knob='tilt'] { --d: clamp(1.625rem, 7cqw, 2.625rem); }
+button.lf__knob:active { scale: 1.08; }
+
+.lf__keys { display: flex; justify-content: center; }
+
+/* Once the run is over the press leaves, and the plane takes its room. */
+.lf[data-over] .lf__keys { display: none; }
+.lf[data-over] .lf__plot { inline-size: min(100cqw - 4rem, 100cqh - 9rem); }

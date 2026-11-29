@@ -1,0 +1,20 @@
+[package]
+name = "sel"
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+description = "SEL: interview prep you play. A std-only HTTP server for the web app, the shared event log, tutor chats through T3 Code, and answer grading and problem writing through the local model proxy."
+publish = false
+build = "build.rs"
+
+[[bin]]
+name = "sel"
+path = "src/main.rs"
+
+[dependencies]
+# The one crate besides std: SQLite, the database the app has always kept its event log in. `bundled` compiles
+# SQLite in, so nothing has to be installed on the machine.
+rusqlite = { version = "=0.37.0", features = ["bundled"] }
+
+[profile.release]
+opt-level = 3

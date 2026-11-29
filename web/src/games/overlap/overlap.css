@@ -1,0 +1,64 @@
+/* Overlap. One bar to a line; the board measures its stage and gives every line its place. */
+
+.ov {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 0.75rem 1rem;
+}
+.ov__stage { position: relative; inline-size: min(100%, 46rem); min-block-size: 0; }
+
+/* The span of the picked bar, down the whole board: what crosses it overlaps it. */
+.ov__span { position: absolute; inset-block: 0; border-radius: 0.5rem; background: var(--ground); opacity: 0.45; transition: left 320ms var(--settle), inline-size 320ms var(--settle); }
+
+/* A line with its bar. The whole line is the thing to tap. */
+.ov__line {
+  position: absolute;
+  inset-inline: 0;
+  translate: 0 -50%;
+  border-radius: 0.75rem;
+  transition: top 380ms var(--clack), opacity 200ms linear;
+}
+.ov__line[data-off] { opacity: 0.36; }
+.ov__line[data-held] { z-index: 2; }
+
+/* A bar: a rod with a bead at each end, in the color of its start. */
+.ov__bar { position: absolute; inset-block-start: 50%; block-size: var(--d); translate: 0 -50%; transition: left 320ms var(--settle), inline-size 320ms var(--settle); --fill: oklch(calc(0.93 - 0.29 * var(--t)) calc(0.105 + 0.085 * var(--t)) calc(100 - 150 * var(--t))); }
+.ov__rod { position: absolute; inset-inline: calc(var(--d) / 2); inset-block-start: 50%; block-size: max(3px, calc(var(--d) * 0.3)); translate: 0 -50%; border-radius: 0.5rem; background: var(--fill); }
+.ov .ov__end { --d: inherit; position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: var(--d); block-size: var(--d); transition: scale 200ms var(--clack); }
+.ov .ov__end:last-child { inset-inline-start: auto; inset-inline-end: 0; }
+.ov__line[data-held] .ov__end { box-shadow: 0 0 0 2px var(--well), 0 0 0 4px var(--ink); }
+.ov__line[data-said='fused'] .ov__end { scale: 1.35; }
+.ov__line[data-said='apart'] .ov__rod { background: var(--ink); }
+.ov__line[data-said='known'] .ov__rod { background: var(--hot); }
+
+/* How many pairs this bar still has to settle. */
+.ov__owes { position: absolute; inset-inline-end: 0.25rem; inset-block-start: 50%; translate: 0 -50%; min-inline-size: 1.25rem; text-align: end; font-size: 0.875rem; color: var(--ink-3); }
+.ov__line[data-held] .ov__owes { color: var(--ink); }
+
+.ov__keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.ov__keys .press { padding-inline: 1.125rem; }
+.ov__keys .press[data-no] { background: var(--hot); }
+
+/* Rooms: each line is a room, a rod the meetings sit on. */
+.ov__room { position: absolute; inset-inline: 0; translate: 0 -50%; }
+.ov__room::before { content: ''; position: absolute; inset-inline: 0.25rem; inset-block-start: 50%; block-size: 3px; translate: 0 -50%; border-radius: 2px; background: var(--rod); transition: opacity 200ms linear; }
+.ov__room[data-empty]::before { opacity: 0.4; }
+.ov .ov__meeting {
+  inset-block-start: auto;
+  display: block;
+  translate: 0 -50%;
+  z-index: 1;
+  touch-action: none;
+  cursor: grab;
+  transition: top 320ms var(--clack), scale 160ms var(--clack);
+}
+.ov .ov__meeting .ov__rod { block-size: max(4px, calc(var(--d) * 0.42)); }
+.ov .ov__meeting .ov__end { inset-block-start: 50%; translate: 0 -50%; }
+.ov .ov__meeting[data-drag] { transition: scale 160ms var(--clack); z-index: 3; cursor: grabbing; }
+.ov .ov__meeting[data-held] .ov__end { box-shadow: 0 0 0 2px var(--well), 0 0 0 4px var(--ink); }
+.ov .ov__meeting[data-no] { --fill: var(--hot); }
+.ov .ov__meeting[data-no] .ov__end { --fill: var(--hot); }

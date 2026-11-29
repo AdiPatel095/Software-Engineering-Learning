@@ -1,0 +1,67 @@
+/* The obvious one. Sizes come from the well (cqw / cqh). On a day, one slot of rod is half an hour. */
+
+.ob {
+  --slot: min(3.5rem, calc((100cqw - 2.25rem) / 16));
+  --h: min(3rem, calc((100cqh - 15rem) / var(--lanes, 4) - 0.5rem));
+  --pitch: calc(var(--h) + 0.5rem);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 1rem 0.75rem 1rem;
+}
+
+/* ---------- a day ---------- */
+.ob__day { position: relative; align-self: center; inline-size: calc(var(--slot) * 16); block-size: calc(var(--pitch) * var(--lanes) + 1.5rem); }
+.ob__rod { position: absolute; inset-inline: -0.375rem; inset-block-start: calc(var(--lane) * var(--pitch) + var(--h) / 2); block-size: 3px; translate: 0 -50%; border-radius: 2px; background: var(--rod); }
+
+/* A meeting: a long bead from its start to its end. Bone until it is kept; dim once it clashes with a kept one. */
+.ob .ob__bar {
+  --d: var(--h);
+  --fill: var(--ink);
+  position: absolute;
+  inset-inline-start: calc(var(--from) * var(--slot) + 1.5px);
+  inset-block-start: calc(var(--lane) * var(--pitch));
+  inline-size: calc(var(--len) * var(--slot) - 3px);
+  block-size: var(--h);
+  border-radius: calc(var(--h) / 2);
+  transition: background-color 200ms linear, scale 160ms var(--clack);
+}
+.ob .ob__bar::after { inset: calc(var(--h) * 0.13); border-radius: var(--h); border-color: color-mix(in oklch, var(--fill), black 20%); transition: border-color 200ms linear; }
+.ob .ob__bar[data-s='kept'] { --fill: var(--hue); }
+.ob .ob__bar[data-s='out'] { --fill: var(--rod); }
+.ob button.ob__bar:active { scale: 0.96; }
+.ob .ob__bar[data-no] { animation: ob-no 380ms var(--settle); }
+@keyframes ob-no { 30% { translate: -0.3125rem 0; } 65% { translate: 0.25rem 0; } }
+.ob .ob__bar[data-by] { outline: 3px solid var(--hot); outline-offset: 2px; }
+/* The day the rule keeps: its beads' grooves light. */
+.ob .ob__bar[data-best]::after { border-color: var(--ink); border-width: 3px; }
+
+.ob__hours { position: absolute; inset-inline: 0; inset-block-end: 0; block-size: 1.125rem; }
+.ob__hours span { position: absolute; inset-inline-start: calc(var(--from) * var(--slot)); translate: -50% 0; color: var(--ink-3); font-size: 0.75rem; }
+
+/* ---------- coins ---------- */
+.ob--coins { --coin: min(4.5rem, 17cqw, calc((100cqh - 15rem) / 3.2)); }
+.ob__till { align-self: center; display: grid; justify-items: center; gap: 0.75rem; inline-size: 100%; }
+/* The pile: one rod. The coins stand side by side while there is room, and close up when there is not. */
+.ob__pile { --step: min(calc(var(--coin) * 0.78), calc((100cqw - 3rem) / var(--n))); position: relative; inline-size: 100%; block-size: calc(var(--coin) * 0.8); }
+.ob__pile::before { content: ''; position: absolute; inset-inline: 0; inset-block-start: 50%; block-size: 3px; translate: 0 -50%; border-radius: 2px; background: var(--rod); }
+.ob .ob__coin { --d: calc(var(--coin) * var(--size)); transition: scale 160ms var(--clack), background-color 160ms linear; }
+.ob .ob__pile .ob__coin {
+  --d: calc(var(--coin) * 0.74 * var(--size));
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: calc(50% + (var(--i) - (var(--n) - 1) / 2) * var(--step));
+  translate: -50% -50%;
+  transition: inset-inline-start 300ms var(--clack), scale 160ms var(--clack);
+  animation: ob-land 340ms var(--clack) backwards;
+}
+.ob .ob__pile .ob__coin::before { content: ''; position: absolute; inset: -0.4rem; border-radius: 50%; }
+@keyframes ob-land { from { scale: 0.4; } }
+.ob__total { display: flex; align-items: baseline; gap: 0.5rem; }
+.ob__total .t-figure { font-size: 2.25rem; transition: color 160ms linear; }
+.ob__total[data-over] .t-figure { color: var(--hot); }
+.ob__total[data-hit] .t-figure { color: var(--hue); }
+.ob__purse { display: flex; align-items: center; justify-content: center; gap: 0.75rem; }

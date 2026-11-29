@@ -1,0 +1,87 @@
+/* Channels. The pipes lie over the goroutines' steps: senders stand at the left end of a pipe, receivers at
+   the right. A thin pipe has no seat (a value only passes through); a wide one has seats a value can wait in. */
+
+.pp {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  padding: 1rem 0.75rem 0.75rem;
+}
+.pp .readout .t-figure { font-size: clamp(2rem, 11cqw, 3.25rem); }
+
+.pp__machine {
+  align-self: center;
+  justify-self: center;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.75rem;
+  min-block-size: 0;
+  block-size: min(100%, calc(var(--pipes) * 3.625rem + (var(--most) + 2.5) * 2.875rem + 3.75rem));
+  inline-size: min(100%, max(26rem, calc(var(--cols) * 9rem)));
+}
+
+.pp__pipes { display: grid; gap: 0.25rem; padding-block-start: 0.25rem; }
+.pp__pipe {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(7rem, 38%) minmax(0, 1fr);
+  grid-template-rows: 1rem 2.375rem;
+  align-items: center;
+  column-gap: 0.5rem;
+  animation: pp-arrive 320ms var(--clack);
+}
+.pp__pipe[data-hidden] { visibility: hidden; animation: none; }
+.pp__name { grid-column: 2; justify-self: center; font-size: 0.75rem; line-height: 1.3; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
+
+/* Who stands at each end. A sender holds its value; a receiver holds out an empty hand. */
+.pp__end { grid-row: 2; display: grid; gap: 0.0625rem; align-content: center; }
+.pp__end--in { justify-items: end; }
+.pp__end--out { justify-items: start; grid-column: 3; }
+.pp__tag { display: inline-flex; align-items: center; gap: 0.3125rem; font-size: 0.8125rem; line-height: 1.1; font-weight: 760; --casl: 1; color: var(--ink); white-space: nowrap; animation: pp-arrive 260ms var(--clack); }
+.pp__tag[data-hot] { color: var(--hot); }
+.pp__tag .bead { --d: 0.875rem; }
+.pp__tag[data-hot] .bead { --fill: var(--hot); }
+.pp__hand { inline-size: 0.875rem; block-size: 0.875rem; border-radius: 50%; box-shadow: inset 0 0 0 2px currentColor; }
+@keyframes pp-arrive { from { opacity: 0; scale: 0.6; } }
+
+/* The pipe. */
+.pp__tube {
+  grid-row: 2;
+  grid-column: 2;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  inline-size: 100%;
+  block-size: 0.625rem;
+  border-radius: 999px;
+  background: var(--rod);
+  transition: background-color 200ms linear, block-size 260ms var(--clack);
+}
+.pp__tube[data-wide] { block-size: 2rem; }
+.pp__tube[data-ready] { background: var(--ink); }
+/* A closed pipe is capped where values went in. */
+.pp__tube[data-closed]::before { content: ''; position: absolute; inset-inline-start: -0.1875rem; inset-block: -0.5rem; inline-size: 0.25rem; border-radius: 2px; background: var(--ink-2); }
+.pp__seat { inline-size: 1.375rem; block-size: 1.375rem; border-radius: 50%; background: var(--well); transition: background-color 200ms linear; }
+.pp__seat[data-full] { background: var(--hue); }
+
+/* A pipe the player can give a seat to. The touch target reaches past the thin line. */
+button.pp__tube { cursor: pointer; background: var(--rod-2); }
+button.pp__tube::after { content: ''; position: absolute; inset: -1.125rem 0; }
+button.pp__tube[data-on] { background: var(--ink); }
+button.pp__tube:active { scale: 0.97; }
+
+/* A value passing from the sender to the receiver. */
+.pp__fly { --d: 1.125rem; position: absolute; inset-block-start: 50%; inset-inline-start: 100%; translate: -50% -50%; opacity: 0; pointer-events: none; animation: pp-fly 420ms var(--settle); }
+@keyframes pp-fly {
+  from { inset-inline-start: 0%; opacity: 1; }
+  85% { opacity: 1; }
+  to { inset-inline-start: 100%; opacity: 0; }
+}
+
+.pp__foot { display: grid; justify-items: center; align-content: start; gap: 0.375rem; min-block-size: 4.75rem; }
+.pp[data-over] .pp__foot { min-block-size: 0; }
+.pp__said { min-block-size: 1.3em; text-align: center; }
+.pp__keys { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem; }

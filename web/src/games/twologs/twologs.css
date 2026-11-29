@@ -1,0 +1,64 @@
+/* Two logs. Three rods of event beads; under each bead its time and its id. */
+
+.tlg {
+  --w: min(3.5rem, calc((100cqw - 1.75rem) / var(--n)));
+  --d: calc(var(--w) - 0.375rem);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto auto auto auto;
+  align-content: space-evenly;
+  gap: 0.375rem;
+  padding: 0.75rem 0.75rem 0.875rem;
+}
+.tlg .readout .t-figure { font-size: clamp(2rem, 11cqw, 3.25rem); }
+
+/* What each one computes: points and day streak. */
+.tlg__states { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; justify-self: center; inline-size: min(100%, 32rem); }
+.tlg__state { display: grid; gap: 0.0625rem; padding-inline-start: 0.625rem; box-shadow: inset 3px 0 0 var(--rod); font-size: 0.8125rem; color: var(--ink-2); transition: box-shadow 240ms linear; }
+.tlg__state[data-agree] { box-shadow: inset 3px 0 0 var(--hue); }
+.tlg__state .t-figure { font-size: 1.125rem; color: var(--ink); }
+.tlg__state .t-label { min-block-size: 2.1em; display: flex; align-items: end; line-height: 1.1; }
+
+.tlg__rows { display: grid; gap: 0.375rem; justify-self: center; inline-size: min(100%, calc(var(--w) * var(--n) + 1rem)); }
+.tlg__row { display: grid; gap: 0.125rem; }
+.tlg__rod { --gap: 0px; align-items: start; min-block-size: calc(var(--d) + 2rem); padding-inline: 0.25rem; }
+.tlg__rod::before { inset-block-start: calc(var(--d) / 2); }
+
+.tlg__slot { display: flex; transition: padding 160ms var(--settle); }
+.tlg__slot[data-gap], .tlg__end[data-gap] { padding-inline-start: calc(var(--w) * 0.6); }
+
+/* A bead with its time and id under it. The whole column is the thing you take. */
+.tlg__col { display: grid; justify-items: center; gap: 0.0625rem; inline-size: var(--w); touch-action: none; cursor: grab; }
+.tlg__col[data-away] { opacity: 0.25; }
+.tlg__col .tlg__bead { --d: inherit; inline-size: var(--d); block-size: var(--d); font-size: calc(var(--d) * 0.36); transition: scale 160ms var(--clack); animation: tl-arrive 300ms var(--clack); }
+.tlg__bead[data-word] { font-size: calc(var(--d) * 0.27); }
+@keyframes tl-arrive { from { translate: 0 -1rem; opacity: 0; } }
+.tlg__time { font-size: 0.625rem; line-height: 1.15; font-weight: 640; color: var(--ink-2); white-space: nowrap; letter-spacing: -0.01em; }
+.tlg__id { font-size: 0.625rem; line-height: 1.1; font-weight: 560; color: var(--ink-3); --mono: 0.5; white-space: nowrap; }
+.tlg__end { cursor: pointer; transition: padding 160ms var(--settle); }
+.tlg__end .tlg__bead { animation: none; }
+
+.tlg__said { min-block-size: 2.7em; justify-self: center; inline-size: min(100%, 32rem); font-size: 0.9375rem; line-height: 1.35; color: var(--ink-2); text-wrap: pretty; }
+.tlg__said[data-hot] { color: var(--hot); }
+
+.tlg__keys { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; justify-self: center; inline-size: min(100%, 32rem); }
+.tlg__bin { display: grid; justify-items: end; gap: 0.125rem; min-inline-size: 6rem; min-block-size: 3rem; padding: 0.25rem 0.375rem; border-radius: 1rem; transition: background-color 160ms linear; }
+.tlg__bin[data-over] { background: var(--lift); }
+.tlg__binned { display: flex; justify-content: end; align-items: start; --w: 2.25rem; --d: 2rem; }
+.tlg__seat { display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; margin-block: -0.375rem; }
+.tlg__binned .tlg__bead { inline-size: 2rem; block-size: 2rem; font-size: 0.6875rem; }
+.tlg__binned .tlg__col { inline-size: 2.25rem; }
+.tlg__binned .tlg__time { display: none; }
+
+.tlg__ghost { position: absolute; translate: -50% -120%; pointer-events: none; z-index: 5; inline-size: var(--d); block-size: var(--d); font-size: calc(var(--d) * 0.36); box-shadow: 0 0 0 3px var(--well), 0 0 0 5px var(--ink); }
+
+@container (min-height: 46rem) {
+  .tlg { --w: min(4.5rem, calc((100cqw - 1.75rem) / var(--n))); gap: 0.75rem; }
+  .tlg__col { gap: 0.3125rem; }
+  .tlg__row { gap: 0.625rem; }
+  .tlg__rod { min-block-size: calc(var(--d) + 2.75rem); }
+  .tlg__time, .tlg__id { font-size: 0.75rem; }
+  .tlg__state { font-size: 0.9375rem; }
+  .tlg__said { font-size: 1.0625rem; }
+}

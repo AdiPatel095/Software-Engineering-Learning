@@ -1,0 +1,60 @@
+/* Deadly embrace. The picture of who holds and who waits stands over the threads' steps. */
+
+.em {
+  --pic: clamp(8.25rem, 27cqh, 11rem);
+  --colw: 15rem;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  padding: 1rem 0.75rem 0.75rem;
+}
+.em[data-layout='ring'] { --pic: clamp(9.5rem, 35cqh, 15rem); --colw: 9rem; }
+.em .readout .t-figure { font-size: clamp(2rem, 11cqw, 3.25rem); }
+
+.em__machine {
+  align-self: center;
+  justify-self: center;
+  display: grid;
+  grid-template-rows: var(--pic) minmax(0, 1fr);
+  gap: 0.375rem;
+  min-block-size: 0;
+  block-size: min(100%, calc(var(--pic) + 6.5 * 2.875rem + 3rem));
+  inline-size: min(100%, calc(var(--cols) * var(--colw)));
+}
+
+/* The picture. In a row each thread stands over its own column; round a table the box is square. */
+.em__pic { position: relative; }
+/* Round a table the pieces are sized from the table, so they keep their distance when the well is small. */
+.em[data-layout='ring'] .em__pic { justify-self: center; block-size: 100%; aspect-ratio: 1; container-type: size; }
+.em__rails { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
+.em__rails line { stroke: var(--rod); stroke-width: 3; stroke-linecap: round; transition: stroke 220ms linear; }
+.em__rails line[data-state='held'] { stroke: var(--hue); }
+.em__rails line[data-state='wants'] { stroke: var(--ink); stroke-dasharray: 0.1 8; }
+.em__rails line[data-state='hot'] { stroke: var(--hot); stroke-width: 4; }
+.em__rails line[data-state='hot'][data-waits] { stroke-dasharray: 0.1 8; }
+
+.em__who { position: absolute; inset-inline-start: calc(var(--x) * 1%); inset-block-start: calc(var(--y) * 1%); translate: -50% -50%; }
+.em__thread { --d: 2.5rem; font-size: 0.8125rem; transition: background-color 220ms linear; }
+.em[data-layout='ring'] .em__thread { --d: min(2.75rem, 17.5cqh); font-size: max(0.625rem, calc(var(--d) * 0.33)); }
+/* What a thread waits for, on its outer side, clear of the rods. */
+.em__note { position: absolute; inset-inline-end: calc(100% + 0.3125rem); inset-block-start: 50%; translate: 0 -50%; font-size: 0.75rem; font-weight: 600; line-height: 1.1; color: var(--ink-3); white-space: nowrap; }
+.em__who[data-side='right'] .em__note { inset-inline: calc(100% + 0.3125rem) auto; }
+.em__note[data-hot] { color: var(--hot); }
+
+/* A lock slides along its rod to the thread that takes it. */
+.em__lock {
+  --d: 2.125rem;
+  position: absolute;
+  inset-inline-start: calc(var(--x) * 1%);
+  inset-block-start: calc(var(--y) * 1%);
+  translate: -50% -50%;
+  z-index: 1;
+  transition: inset-inline-start 440ms var(--clack), inset-block-start 440ms var(--clack);
+}
+.em[data-layout='ring'] .em__lock { --d: min(2.125rem, 13.5cqh); }
+
+.em__foot { display: grid; justify-items: center; align-content: start; gap: 0.375rem; min-block-size: 4.75rem; }
+.em[data-over] .em__foot { min-block-size: 0; }
+.em__said { min-block-size: 1.3em; text-align: center; }

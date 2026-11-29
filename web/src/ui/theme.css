@@ -1,0 +1,202 @@
+/* SEL's design, "Abacus". The whole app is a counting frame: rods with beads on them.
+   - The ground is one deep indigo everywhere. Color belongs to the pieces, never to the place.
+   - Each track owns one bead color (--hue under [data-track]); a value is a color along the sunset ramp (--t).
+   - Nothing is a card. Things sit on rods; a game is played in a well.
+   - Motion is momentum on a line: beads slide along a rod, arrive with a clack and settle. */
+
+/* The font faces are in fonts.css, linked before this file. */
+
+/* The two type axes that move: casual while something is in play, linear once it is settled; mono for code. */
+@property --casl { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --mono { syntax: '<number>'; inherits: true; initial-value: 0; }
+
+:root {
+  color-scheme: dark;
+
+  --ground: oklch(0.3 0.125 274);
+  --well: oklch(0.235 0.105 274);
+  --lift: oklch(0.36 0.135 274);
+  --rod: oklch(0.47 0.135 274);
+  --rod-2: oklch(0.61 0.12 274);
+  --ink: oklch(0.955 0.025 95);
+  --ink-2: oklch(0.86 0.045 282);
+  --ink-3: oklch(0.73 0.075 279);
+  --hot: oklch(0.69 0.21 18);
+
+  --t-coding: oklch(0.79 0.16 55);
+  --t-system-design: oklch(0.81 0.115 232);
+  --t-behavioral: oklch(0.77 0.15 358);
+  --t-companies: oklch(0.89 0.14 98);
+  --t-projects: oklch(0.85 0.13 168);
+  --t-fundamentals: oklch(0.77 0.13 305);
+  --t-ml-ai: oklch(0.87 0.17 128);
+  --hue: var(--ink);
+
+  --gutter: 1.25rem;
+  --top: env(safe-area-inset-top, 0px);
+  --bottom: env(safe-area-inset-bottom, 0px);
+
+  /* A bead arriving overshoots and settles; a bead leaving gathers speed along the rod. */
+  --clack: cubic-bezier(0.3, 1.5, 0.45, 1);
+  --settle: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --roll: cubic-bezier(0.55, 0, 0.85, 0.55);
+
+  --casl: 0;
+  --mono: 0;
+  --slnt: 0;
+
+  font-family: 'Recursive Variable', ui-rounded, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 430;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* A wide window (the Mac) scales the whole composition with its width, so a 4K display is not a small page. */
+@media (min-width: 900px) {
+  :root { font-size: clamp(16px, 0.42vw + 10.4px, 30px); --gutter: 2rem; }
+}
+
+[data-track='coding'] { --hue: var(--t-coding); }
+[data-track='system-design'] { --hue: var(--t-system-design); }
+[data-track='behavioral'] { --hue: var(--t-behavioral); }
+[data-track='companies'] { --hue: var(--t-companies); }
+[data-track='projects'] { --hue: var(--t-projects); }
+[data-track='fundamentals'] { --hue: var(--t-fundamentals); }
+[data-track='ml-ai'] { --hue: var(--t-ml-ai); }
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  font-variation-settings: 'MONO' var(--mono), 'CASL' var(--casl), 'CRSV' 0.5, 'slnt' var(--slnt);
+}
+
+html, body, #root { block-size: 100%; }
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+h1, h2, h3, p, ul, ol, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; touch-action: manipulation; }
+input, textarea, select { font: inherit; color: inherit; }
+a { color: inherit; }
+svg { display: block; }
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 0.5rem; }
+
+/* ---------- type ---------- */
+
+/* Names of things: the casual cut, heavy. */
+.t-display { font-size: clamp(2.25rem, 9.5vw, 3.75rem); line-height: 1.02; font-weight: 900; letter-spacing: -0.02em; --casl: 1; }
+.t-title { font-size: 1.5rem; line-height: 1.15; font-weight: 830; letter-spacing: -0.012em; --casl: 1; }
+.t-head { font-size: 1.125rem; line-height: 1.25; font-weight: 760; --casl: 1; }
+/* Numbers that count something. */
+.t-figure { font-weight: 860; font-feature-settings: 'tnum'; --casl: 0.5; line-height: 1; }
+.t-label { font-size: 0.8125rem; line-height: 1.3; font-weight: 560; color: var(--ink-2); }
+.t-small { font-size: 0.8125rem; line-height: 1.4; }
+.t-quiet { color: var(--ink-2); }
+.t-code { --mono: 1; --casl: 0; font-size: 0.8125rem; line-height: 1.6; font-weight: 440; white-space: pre; tab-size: 2; }
+.selectable { -webkit-user-select: text; user-select: text; }
+
+/* ---------- the bead ---------- */
+
+.bead {
+  --d: 2.75rem;
+  --fill: var(--hue);
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: var(--d);
+  block-size: var(--d);
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--well);
+  font-size: calc(var(--d) * 0.4);
+  font-weight: 880;
+  line-height: 1;
+  --casl: 1;
+  font-feature-settings: 'tnum';
+}
+/* The groove turned into every bead. */
+.bead::after {
+  content: '';
+  position: absolute;
+  inset: 13%;
+  border-radius: 50%;
+  border: max(1.5px, calc(var(--d) * 0.04)) solid color-mix(in oklch, var(--fill), black 20%);
+  pointer-events: none;
+}
+/* A value's color: pale butter for the smallest, through persimmon and rose, to violet for the largest. */
+.bead[data-t] { --fill: oklch(calc(0.93 - 0.29 * var(--t)) calc(0.105 + 0.085 * var(--t)) calc(100 - 150 * var(--t))); }
+.bead[data-state='unknown'] { --fill: var(--ink); }
+.bead[data-state='hot'] { --fill: var(--hot); }
+.bead[data-state='dim'] { --fill: var(--rod); color: var(--ink-2); }
+/* An empty seat on a rod. */
+.bead[data-state='seat'] { background: none; box-shadow: inset 0 0 0 2px var(--rod); color: var(--ink-3); }
+.bead[data-state='seat']::after { display: none; }
+
+button.bead { transition: scale 160ms var(--clack); }
+button.bead:active { scale: 0.9; }
+.bead[data-held] { scale: 1.12; z-index: 3; box-shadow: 0 0 0 3px var(--ground), 0 0 0 5px var(--ink); }
+
+/* ---------- the rod ---------- */
+
+.rod { position: relative; display: flex; align-items: center; gap: var(--gap, 0.25rem); min-block-size: var(--d, 2.75rem); }
+.rod::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  block-size: 3px;
+  translate: 0 -50%;
+  border-radius: 2px;
+  background: var(--rod);
+}
+.rod > * { position: relative; }
+
+/* ---------- a press: a long bead ---------- */
+
+.press {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-block-size: 3rem;
+  padding: 0 1.375rem;
+  border-radius: 1.5rem;
+  background: var(--ink);
+  color: var(--well);
+  font-weight: 800;
+  --casl: 1;
+  transition: scale 160ms var(--clack), --casl 160ms linear, background-color 160ms linear;
+  white-space: nowrap;
+}
+.press:active { scale: 0.96; --casl: 0; }
+.press[data-kind='hue'] { background: var(--hue); }
+.press[data-kind='quiet'] { background: none; color: var(--ink); box-shadow: inset 0 0 0 2px var(--rod); }
+.press[data-kind='bare'] { background: none; color: var(--ink-2); padding: 0 0.5rem; min-block-size: 2.75rem; }
+.press[disabled] { opacity: 0.4; pointer-events: none; }
+.press[data-size='small'] { min-block-size: 2.25rem; padding: 0 0.875rem; font-size: 0.875rem; }
+
+/* ---------- the well: where a game is played, and what a sheet is made of ---------- */
+
+.well { background: var(--well); border-radius: 1.75rem; }
+
+.stack { display: flex; flex-direction: column; }
+.row { display: flex; align-items: center; }
+.grow { flex: 1; min-inline-size: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}
+

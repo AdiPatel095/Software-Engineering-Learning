@@ -1,0 +1,57 @@
+/* Napkin. One rod for every factor of the estimate: a digit on the left, zeros on the right. */
+
+.nk {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.75rem 0.875rem;
+}
+.nk .readout .t-figure { font-size: clamp(1.875rem, 10.5cqw, 3.5rem); white-space: nowrap; }
+
+.nk__chain { display: grid; gap: clamp(0.125rem, 1.2cqh, 1rem); inline-size: min(100%, 40rem); }
+.nk__factor { display: grid; }
+.nk__cap { display: flex; align-items: baseline; gap: 0.4rem; }
+.nk__op { inline-size: 1rem; font-size: 1.125rem; font-weight: 800; line-height: 1; color: var(--ink-3); text-align: center; }
+.nk__name { flex: 1; font-size: 0.8125rem; font-weight: 600; color: var(--ink-2); }
+.nk__cap .t-figure { font-size: 1.0625rem; white-space: nowrap; }
+.nk__factor[data-off] .nk__cap .t-figure { color: var(--hot); }
+.nk__range { justify-self: end; font-size: 0.75rem; font-weight: 640; color: var(--hot); }
+
+.nk__rods { display: grid; grid-template-columns: 6.25rem minmax(0, 1fr); align-items: start; gap: 0.875rem; padding-inline-start: 1.4rem; transition: opacity 200ms linear; }
+.nk__rods[data-locked] { pointer-events: none; opacity: 0.6; }
+/* The digit rod is the kit's pick, drawn a little tighter so that four factors fit a phone. */
+.nk__rods .pick { padding-block-start: 1.625rem; }
+.nk__rods .pick::before { inset-block-start: 0.75rem; }
+.nk__rods .pick__bead { inset-block-start: 0.09375rem; }
+.nk__rods .pick__seat { padding-block: 0.0625rem 0; }
+
+/* The zeros: beads wait on the right and are counted on the left, as on every rod in the app. */
+.nk__zeros { --step: calc(100% / (var(--n) + 2)); position: relative; block-size: 2.75rem; touch-action: none; cursor: ew-resize; outline-offset: 0; }
+.nk__zeros::before { content: ''; position: absolute; inset-inline: 0; inset-block-start: 0.75rem; block-size: 3px; border-radius: 2px; background: var(--rod); }
+.nk__zero {
+  position: absolute;
+  inset-block-start: 0.84375rem;
+  inset-inline-start: calc((var(--i) + 2) * var(--step));
+  inline-size: calc(var(--step) - 0.1875rem);
+  max-inline-size: 1.75rem;
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: var(--rod-2);
+  transition: inset-inline-start 380ms var(--clack), background-color 200ms linear;
+  pointer-events: none;
+}
+.nk__zero[data-in] { inset-inline-start: calc(var(--i) * var(--step)); background: var(--hue); }
+
+/* ---------- the facts, and the key ---------- */
+.nk__foot { display: grid; justify-items: center; gap: 0.5rem; inline-size: min(100%, 40rem); }
+.nk__facts { display: grid; gap: 0.0625rem; margin: 0; inline-size: 100%; font-size: 0.75rem; line-height: 1.35; }
+.nk__facts div { display: flex; justify-content: space-between; gap: 1rem; }
+.nk__facts dt { color: var(--ink-3); font-weight: 600; }
+.nk__facts dd { margin: 0; color: var(--ink-2); font-weight: 640; text-align: end; }
+.nk__said { min-block-size: 3.2em; display: grid; place-items: center; text-align: center; text-wrap: balance; max-inline-size: 26rem; font-size: 0.9375rem; line-height: 1.3; font-weight: 700; color: var(--ink); }
+.nk__said[data-hot] { color: var(--hot); }

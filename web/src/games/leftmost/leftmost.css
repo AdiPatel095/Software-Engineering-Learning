@@ -1,0 +1,88 @@
+/* Left to right. Three rods, one for each column of the index, and the rows in index order along them. */
+
+.lm {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto auto auto auto;
+  align-content: space-evenly;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 0.875rem 0.5rem;
+}
+.lm .readout .t-figure { font-size: clamp(2rem, 11cqw, 3.5rem); }
+
+/* ---------- the index ---------- */
+.lm__grid {
+  --gutter: 1.375rem;
+  --cell: min(4rem, calc((100cqw - 1rem - var(--gutter)) / var(--n)), 8.5cqh);
+  position: relative;
+  inline-size: calc(var(--cell) * var(--n) + var(--gutter));
+  block-size: calc(var(--cell) * 3);
+}
+/* The name of a column, and its rod. The leading column is the top one. */
+.lm__col {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: calc(var(--cell) * (var(--lane) + 0.5));
+  translate: 0 -50%;
+  inline-size: var(--gutter);
+  font-size: max(0.875rem, calc(var(--cell) * 0.5));
+  line-height: 1;
+  font-weight: 860;
+  --casl: 1;
+  color: var(--ink);
+  transition: inset-block-start 460ms var(--clack);
+}
+.lm__col::after { content: ''; position: absolute; inset-inline-start: var(--gutter); inline-size: calc(var(--cell) * var(--n)); inset-block-start: 50%; block-size: 2px; translate: 0 -50%; border-radius: 1px; background: var(--rod); }
+.lm__v {
+  --d: calc(var(--cell) * 0.86);
+  position: absolute;
+  inset-inline-start: calc(var(--gutter) + var(--cell) * (var(--at) + 0.07));
+  inset-block-start: calc(var(--cell) * (var(--lane) + 0.07));
+  font-size: calc(var(--d) * 0.56);
+  transition: inset-inline-start 560ms var(--settle), inset-block-start 460ms var(--clack), opacity 160ms linear;
+}
+.lm__v::after { display: none; }
+/* While a plan is showing, the rows it has not read stand back. */
+.lm__grid[data-showing] .lm__v { opacity: 0.32; }
+.lm__grid[data-showing] .lm__v[data-seen] { opacity: 1; }
+/* A look at a row: a ring while halving, a lit seat when read along, brighter when it is a row wanted. */
+.lm__mark { position: absolute; inset-block: calc(var(--cell) * -0.12); inset-inline-start: calc(var(--gutter) + var(--cell) * var(--at)); inline-size: var(--cell); border-radius: calc(var(--cell) * 0.5); background: var(--lift); animation: lm-look 200ms var(--settle); }
+.lm__mark[data-as='probe'] { background: none; box-shadow: inset 0 0 0 2px var(--ink); }
+.lm__mark[data-as='hit'] { background: color-mix(in oklch, var(--hue) 46%, var(--well)); }
+.lm__mark[data-as='wrong'] { background: none; box-shadow: inset 0 0 0 2px var(--hot); }
+@keyframes lm-look { from { scale: 1 0.6; opacity: 0; } }
+
+/* ---------- what happened, and the queries ---------- */
+.lm__said { min-block-size: 2.7em; display: grid; place-items: center; text-align: center; text-wrap: balance; max-inline-size: 28rem; font-size: 0.8125rem; line-height: 1.3; font-weight: 560; color: var(--ink-2); }
+.lm__said[data-hot] { color: var(--hot); font-weight: 760; }
+.lm__queries { display: grid; gap: 0.0625rem; inline-size: min(100%, 24rem); padding-inline: 0.5rem; }
+.lm__queries li { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; min-block-size: 1.5rem; color: var(--ink-3); transition: color 200ms linear; }
+.lm__q { font-size: 0.9375rem; font-weight: 620; }
+.lm__queries li[data-done] { color: var(--ink-2); }
+.lm__queries li[data-now] { color: var(--ink); }
+.lm__queries li[data-now] .lm__q { font-weight: 840; --casl: 1; }
+.lm[data-mode='order'] .lm__queries li:not([data-done]) { color: var(--ink); }
+.lm__cost { font-size: 0.8125rem; font-weight: 700; font-feature-settings: 'tnum'; white-space: nowrap; }
+.lm__cost[data-hot] { color: var(--hot); }
+
+/* ---------- the keys ---------- */
+.lm__keys { display: flex; align-items: center; justify-content: center; gap: 0.75rem; min-block-size: 3.5rem; }
+.lm__order { display: flex; align-items: center; gap: 0.625rem; transition: opacity 200ms linear; }
+.lm__order[data-locked] { pointer-events: none; opacity: 0.6; }
+.lm__seats { --seat: 3.25rem; position: relative; inline-size: calc(var(--seat) * 3); block-size: 3rem; }
+.lm__seats::before { content: ''; position: absolute; inset-inline: -0.25rem; inset-block-start: 50%; block-size: 3px; translate: 0 -50%; border-radius: 2px; background: var(--rod); }
+.lm__key {
+  --d: 2.75rem;
+  --fill: var(--ink);
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: calc(var(--seat) * (var(--at) + 0.5));
+  translate: calc(-50% + var(--dx)) -50%;
+  font-size: 1.25rem;
+  touch-action: none;
+  cursor: grab;
+  transition: inset-inline-start 300ms var(--clack), scale 160ms var(--clack);
+}
+.lm__key[data-drag] { transition: scale 160ms var(--clack); cursor: grabbing; }

@@ -1,0 +1,271 @@
+{
+ "units": [
+  "cd-foundations",
+  "cd-arrays",
+  "cd-linear",
+  "cd-trees-graphs",
+  "cd-dp",
+  "cd-practical",
+  "sd-framework",
+  "sd-storage",
+  "sd-blocks",
+  "sd-reliability",
+  "sd-classics",
+  "sd-lld",
+  "bh-craft",
+  "bh-your-story",
+  "bh-stories",
+  "bh-hard",
+  "co-amazon",
+  "co-google",
+  "co-meta",
+  "co-openai",
+  "co-anthropic",
+  "co-spacex",
+  "co-microsoft",
+  "co-apple",
+  "co-netflix",
+  "co-stripe",
+  "co-nvidia",
+  "co-others",
+  "pj-sel",
+  "fn-os",
+  "fn-net",
+  "fn-db",
+  "fn-java",
+  "fn-go",
+  "foundations",
+  "fitting",
+  "gradient-descent",
+  "classification",
+  "generalization",
+  "evaluation",
+  "neural-networks",
+  "unsupervised",
+  "language-models",
+  "agents",
+  "ai-llm-systems",
+  "ai-rag-evals",
+  "ai-agents-safety"
+ ],
+ "questions": 980,
+ "samples": [
+  {
+   "id": "cd-big-o-q1",
+   "prompt": "Simplify O(3n² + 10n + 500).",
+   "context": ""
+  },
+  {
+   "id": "cd-foundations-q3",
+   "prompt": "Binary search can be written recursively or iteratively. What is the extra space of each?",
+   "context": ""
+  },
+  {
+   "id": "cd-arrays-q2",
+   "prompt": "\"Count subarrays with sum exactly k, where all values are positive.\" Which statement is true?",
+   "context": ""
+  },
+  {
+   "id": "cd-intervals-q3",
+   "prompt": "Meeting Rooms II: given meeting intervals, return the minimum number of rooms. Which approach and complexity is right?",
+   "context": ""
+  },
+  {
+   "id": "cd-topo-sort-q3",
+   "prompt": "Kahn's loop finishes with taken = 4, but n = 6. What does that tell you?",
+   "context": ""
+  },
+  {
+   "id": "cd-dp-1d-q2",
+   "prompt": "What is the time complexity of this function, and what changes with a memo?",
+   "context": "int fib(int n) {\n  if (n < 2) return n;\n  return fib(n - 1) + fib(n - 2);\n}"
+  },
+  {
+   "id": "cd-stateful-design-q1",
+   "prompt": "Spot the bug in this eviction path of an LRU put.",
+   "context": "if (map.size() == cap) {\n  Node lru = tail.prev;\n  unlink(lru);\n}\nNode n = new Node(key, val);\nmap.put(key, n);\naddFront(n);"
+  },
+  {
+   "id": "cd-debugging-round-q4",
+   "prompt": "A request parser passes unit tests where strings are literals, but fails when values come from parsing JSON. The code checks if (method == \"POST\"). Why?",
+   "context": ""
+  },
+  {
+   "id": "sd-api-design-q2",
+   "prompt": "Users scrolling an infinite feed report seeing the same post twice while new posts arrive. The API uses ?page=N&size=20. What is the fix?",
+   "context": ""
+  },
+  {
+   "id": "sd-consistency-q1",
+   "prompt": "What does CAP say a distributed system must choose between during a network partition?",
+   "context": ""
+  },
+  {
+   "id": "sd-rate-limiting-q2",
+   "prompt": "A fixed-window limiter allows 100 requests per calendar minute. What is the most a client can send in the two seconds around 12:00:00?",
+   "context": ""
+  },
+  {
+   "id": "sd-unique-ids-q4",
+   "prompt": "You are designing chat. Message IDs must be unique across a sharded store and should let clients sort messages by send time. Which ID scheme fits best?",
+   "context": ""
+  },
+  {
+   "id": "sd-design-url-shortener-q4",
+   "prompt": "About how many distinct 7-character base62 codes exist?",
+   "context": ""
+  },
+  {
+   "id": "sd-design-notifications-q3",
+   "prompt": "Interviewer: 'A push worker calls APNs, APNs accepts, and the worker crashes before recording success. What happens, and what do you do about it?'",
+   "context": ""
+  },
+  {
+   "id": "sd-lld-elevator-q1",
+   "prompt": "What does the State pattern buy you in the elevator design?",
+   "context": ""
+  },
+  {
+   "id": "bh-star-q2",
+   "prompt": "What's wrong with this STAR answer? Select all that apply.",
+   "context": "Q: Tell me about a time you delivered something under time pressure.\n\nA: \"Our team had to add a lot of new carriers, and there were\na lot of feeds involved, and leadership wanted it done fast.\nWe worked really hard and built a library, and we got it done.\nEveryone was happy with it.\""
+  },
+  {
+   "id": "bh-tmay-q2",
+   "prompt": "Which closing line is stronger?",
+   "context": ""
+  },
+  {
+   "id": "bh-story-delay-model-q2",
+   "prompt": "Why did Sam agree on a definition of a real delay before trying a model?",
+   "context": ""
+  },
+  {
+   "id": "bh-conflict-q2",
+   "prompt": "Which ending to a conflict story is strongest?",
+   "context": ""
+  },
+  {
+   "id": "co-amazon-loop-q2",
+   "prompt": "You are in a standard Amazon loop coding round. Can you use ChatGPT or Copilot?",
+   "context": ""
+  },
+  {
+   "id": "co-google-values-q2",
+   "prompt": "A candidate says: \"The requirements only said cut false alerts. I wrote down three definitions of a false positive, picked one with the analysts, and built the first test set around it.\" Which attribute does this show most?",
+   "context": ""
+  },
+  {
+   "id": "co-meta-q2",
+   "prompt": "Which are the four dimensions reported for scoring Meta's AI-enabled round? Select all that apply.",
+   "context": ""
+  },
+  {
+   "id": "co-anthropic-loop-q5",
+   "prompt": "Which are official (high-confidence) facts from Anthropic's careers page? Select all that apply.",
+   "context": ""
+  },
+  {
+   "id": "co-spacex-scripts-q2",
+   "prompt": "A panelist asks \"Why not keep the learner's state only on the server?\" Best answer?",
+   "context": ""
+  },
+  {
+   "id": "co-apple-loop-q3",
+   "prompt": "At lunch with the team on your onsite day, how should you act?",
+   "context": ""
+  },
+  {
+   "id": "co-netflix-q2",
+   "prompt": "Your TTL cache is used by many request threads. What is the most direct fix in Java?",
+   "context": ""
+  },
+  {
+   "id": "co-nvidia-depth-q3",
+   "prompt": "Thread A locks X then Y. Thread B locks Y then X. They sometimes freeze. What is the simplest fix?",
+   "context": ""
+  },
+  {
+   "id": "co-others-q4",
+   "prompt": "A Tesla hiring manager asks, in your first call, \"Why does your SQL change make the query faster?\" What is the strongest kind of answer?",
+   "context": ""
+  },
+  {
+   "id": "fn-os-races-q3",
+   "prompt": "Your service calls a partner API that falls over above 20 concurrent requests. You have 200 request threads. Which primitive fits?",
+   "context": ""
+  },
+  {
+   "id": "fn-net-tcp-udp-q2",
+   "prompt": "Which workload is the best fit for UDP?",
+   "context": ""
+  },
+  {
+   "id": "fn-db-indexes-q2",
+   "prompt": "Which index best serves this query?",
+   "context": "SELECT id, total FROM orders\nWHERE store_id = ? AND status = 'OPEN' AND created_at >= ?\nORDER BY created_at;"
+  },
+  {
+   "id": "fn-java-hashmap-q2",
+   "prompt": "What does this print?",
+   "context": "class Key {\n    int id;\n    Key(int id) { this.id = id; }\n    @Override public boolean equals(Object o) { return o instanceof Key k && k.id == id; }\n    @Override public int hashCode() { return Integer.hashCode(id); }\n}\nMap<Key, String> map = new HashMap<>();\nKey k = new Key(1);\nmap.put(k, \"a\");\nk.id = 2;\nSystem.out.println(map.get(k) + \" \" + map.get(new Key(1)) + \" \" + map.size());"
+  },
+  {
+   "id": "fn-go-scheduler-q1",
+   "prompt": "What does GOMAXPROCS control?",
+   "context": ""
+  },
+  {
+   "id": "fn-go-q1",
+   "prompt": "This fan-in sometimes hangs and sometimes panics. What is the fix?",
+   "context": "func merge(chans ...<-chan int) <-chan int {\n    out := make(chan int)\n    for _, c := range chans {\n        go func() {\n            for v := range c { out <- v }\n            close(out)\n        }()\n    }\n    return out\n}"
+  },
+  {
+   "id": "fit3-compare",
+   "prompt": "A model has weight 0.002 for \"income in dollars\" and 3.0 for \"number of children\". Can you conclude children matter more?",
+   "context": ""
+  },
+  {
+   "id": "cls3-softmax",
+   "prompt": "A 3-class model outputs logits (2, 1, 0). Softmax turns them into probabilities. What is true?",
+   "context": ""
+  },
+  {
+   "id": "eval2-threshold",
+   "prompt": "You lower the decision threshold. What usually happens?",
+   "context": ""
+  },
+  {
+   "id": "nn4-curves",
+   "prompt": "The training loss jumps up and down wildly and sometimes becomes NaN (not a number). What is the most likely cause?",
+   "context": ""
+  },
+  {
+   "id": "llm2-low-t",
+   "prompt": "What does lowering the temperature do?",
+   "context": ""
+  },
+  {
+   "id": "agt4-rule",
+   "prompt": "Which task is the worst fit for a trained ML model?",
+   "context": ""
+  },
+  {
+   "id": "ai-serving-slos-q2",
+   "prompt": "Why do LLM API rate limits usually include a tokens-per-minute limit, not only requests per minute?",
+   "context": ""
+  },
+  {
+   "id": "ai-rag-vs-finetune-q1",
+   "prompt": "Product data changes every hour and answers must cite sources. Which approach fits?",
+   "context": ""
+  },
+  {
+   "id": "ai-prompt-injection-q1",
+   "prompt": "What makes an injection \"indirect\"?",
+   "context": ""
+  }
+ ],
+ "codeConcept": "cd-amortized-recursion",
+ "code": "// O(n²): each += copies the whole result so far\nString slow(String s) {\n  String out = \"\";\n  for (int i = s.length() - 1; i >= 0; i--) out += s.charAt(i);\n  return out;\n}\n\n// O(n): amortized O(1) appends, one copy at the end\nString fast(String s) {\n  StringBuilder sb = new StringBuilder();\n  for (int i = s.length() - 1; i >= 0; i--) sb.append(s.charAt(i));\n  return sb.toString();\n}"
+}

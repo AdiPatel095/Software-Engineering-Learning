@@ -1,0 +1,62 @@
+/* Prerequisites. The stage is measured and everything on it is placed in pixels: a square tangle, the done rod under it. */
+
+.pq {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: 0.75rem;
+}
+.pq[data-loop] { grid-template-rows: auto minmax(0, 1fr) auto; }
+.pq .readout .t-figure { font-size: clamp(2rem, 11cqw, 3.25rem); }
+
+.pq__stage { position: relative; min-block-size: 0; }
+
+.pq__links { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.pq__link { transition: opacity 320ms linear; }
+.pq__link line { stroke: var(--rod-2); stroke-width: max(2.5px, 0.15625rem); stroke-linecap: round; transition: stroke 200ms linear; }
+.pq__link polygon { fill: var(--rod-2); stroke: var(--rod-2); stroke-width: 1.5px; stroke-linejoin: round; transition: fill 200ms linear, stroke 200ms linear; }
+/* The task it leaves has been taken: the link is spent. */
+.pq__link[data-gone] { opacity: 0; }
+/* The links that hold a refused task flash. Two names, so that a second refusal plays again. */
+.pq__link[data-flash='0'] { animation: pq-hold-a 900ms linear; }
+.pq__link[data-flash='1'] { animation: pq-hold-b 900ms linear; }
+@keyframes pq-hold-a { 0%, 22%, 44%, 70% { color: var(--hot); } 11%, 33% { color: var(--rod-2); } 100% { color: var(--rod-2); } }
+@keyframes pq-hold-b { 0%, 22%, 44%, 70% { color: var(--hot); } 11%, 33% { color: var(--rod-2); } 100% { color: var(--rod-2); } }
+.pq__link[data-flash] line { stroke: currentColor; transition: none; }
+.pq__link[data-flash] polygon { fill: currentColor; stroke: currentColor; transition: none; }
+.pq__link { color: var(--rod-2); }
+/* The loop, once it is named. */
+.pq__link[data-loop] line { stroke: var(--hot); stroke-width: max(4px, 0.25rem); }
+.pq__link[data-loop] polygon { fill: var(--hot); stroke: var(--hot); }
+
+.pq__rod { position: absolute; block-size: 3px; translate: 0 -50%; border-radius: 2px; background: var(--rod); transition: top 520ms var(--settle); }
+.pq__seat { position: absolute; inset-block-start: 50%; inline-size: 0.5rem; block-size: 0.5rem; translate: -50% -50%; border-radius: 50%; background: var(--rod-2); transition: opacity 200ms linear; }
+.pq__seat[data-filled] { opacity: 0; }
+
+.pq__bead {
+  position: absolute;
+  translate: -50% -50%;
+  transition: left 460ms var(--clack), top 460ms var(--clack), inline-size 320ms var(--settle), block-size 320ms var(--settle), background-color 260ms linear, scale 160ms var(--clack);
+}
+/* A touch target stays a thumb wide when the bead is smaller than that. */
+.pq__bead::before { content: ''; position: absolute; inset: 50%; inline-size: max(100%, 2.75rem); block-size: max(100%, 2.75rem); translate: -50% -50%; }
+.pq__bead[data-state='dim'] { color: var(--ink); }
+.pq__bead[disabled] { pointer-events: none; }
+
+.pq__bead[data-shake='0'] { animation: pq-no-a 320ms var(--settle); }
+.pq__bead[data-shake='1'] { animation: pq-no-b 320ms var(--settle); }
+@keyframes pq-no-a { 25% { translate: calc(-50% - 0.3125rem) -50%; } 60% { translate: calc(-50% + 0.25rem) -50%; } }
+@keyframes pq-no-b { 25% { translate: calc(-50% - 0.3125rem) -50%; } 60% { translate: calc(-50% + 0.25rem) -50%; } }
+/* "There is a loop" said too soon: the tasks that can still go lift for a moment. */
+.pq__bead[data-nudge='0'] { animation: pq-here-a 520ms var(--clack); }
+.pq__bead[data-nudge='1'] { animation: pq-here-b 520ms var(--clack); }
+@keyframes pq-here-a { 35% { scale: 1.22; } }
+@keyframes pq-here-b { 35% { scale: 1.22; } }
+
+.pq__keys { display: flex; justify-content: center; }
+.pq__say[data-early='0'] { animation: pq-no-c 320ms var(--settle); }
+.pq__say[data-early='1'] { animation: pq-no-d 320ms var(--settle); }
+@keyframes pq-no-c { 25% { translate: -0.3125rem 0; } 60% { translate: 0.25rem 0; } }
+@keyframes pq-no-d { 25% { translate: -0.3125rem 0; } 60% { translate: 0.25rem 0; } }

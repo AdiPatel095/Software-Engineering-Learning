@@ -1,0 +1,52 @@
+/* Reachable. The heap is a box 120 by 100; every piece is placed and sized in its units, so the picture keeps
+   its shape in a phone well and a desk well. */
+
+.sw {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.375rem;
+  padding: 0.875rem 0.625rem 0.75rem;
+}
+.sw .readout .t-figure { font-size: clamp(2rem, 11cqw, 3.25rem); }
+
+.sw__stage { container-type: size; display: grid; place-items: center; min-block-size: 0; }
+.sw__heap {
+  position: relative;
+  inline-size: min(100cqw, calc((100cqh - 1.25rem) * 1.2));
+  aspect-ratio: 1.2;
+  margin-block-end: 1.25rem;
+  container-type: size;
+}
+
+/* References. The rod the roots stand on, and the rod of the remembered set, are plain lines. */
+.sw__links { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
+.sw__bar { stroke: var(--rod); stroke-width: 0.9; stroke-linecap: round; }
+.sw__tail { stroke: var(--rod); stroke-width: 0.7; stroke-linecap: round; stroke-dasharray: 0.1 2.2; }
+.sw__links polygon { fill: var(--rod-2); stroke: var(--rod-2); stroke-width: 0.5; stroke-linejoin: round; transition: fill 220ms linear, stroke 220ms linear, opacity 320ms linear; }
+.sw__links polygon[data-state='lit'] { fill: var(--hue); stroke: var(--hue); }
+.sw__links polygon[data-state='quiet'] { fill: var(--rod); stroke: var(--rod); }
+.sw__links polygon[data-state='freed'] { opacity: 0; }
+
+.sw__obj, .sw__root, .sw__rem, .sw__zone { position: absolute; inset-inline-start: calc(var(--x) / 120 * 100%); inset-block-start: calc(var(--y) * 1%); translate: -50% -50%; }
+
+/* An object. Bone until it is marked; swept, it drops off the board. */
+.sw__obj { --d: calc(var(--size) * 1cqh); z-index: 1; transition: scale 160ms var(--clack), opacity 360ms linear, translate 420ms var(--roll), background-color 200ms linear; }
+.sw__obj[data-at='freed'] { opacity: 0; translate: -50% 40%; pointer-events: none; }
+.sw__obj[data-at='old'] { z-index: 0; }
+/* The finger gets a full target even when the well is small. */
+button.sw__obj::before { content: ''; position: absolute; inset: 50%; inline-size: max(100%, 2.75rem); block-size: max(100%, 2.75rem); translate: -50% -50%; border-radius: 50%; }
+
+/* A root: a small bead on the top rod, with its name beside it. */
+.sw__root { display: grid; place-items: center; }
+.sw__root .bead { --d: 8cqh; }
+.sw__root b { position: absolute; inset-inline-start: calc(100% + 0.125rem); padding: 0.125rem 0.25rem; background: var(--well); font-size: clamp(0.6875rem, 4.2cqh, 1rem); line-height: 1; font-weight: 760; --casl: 1; color: var(--ink-2); white-space: nowrap; }
+.sw__root[data-quiet] .bead { --fill: var(--rod-2); }
+.sw__rem { --d: 7cqh; }
+
+.sw__zone { inset-block-start: calc(100% + 0.125rem); translate: -50% 0; font-size: 0.75rem; line-height: 1.2; font-weight: 560; color: var(--ink-3); white-space: nowrap; }
+
+.sw__foot { display: grid; justify-items: center; align-content: start; gap: 0.25rem; min-block-size: 4.5rem; }
+.sw[data-swept] .sw__foot { min-block-size: 0; }
+.sw__said { min-block-size: 1.3em; text-align: center; }

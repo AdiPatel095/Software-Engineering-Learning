@@ -1,0 +1,103 @@
+/* Fencing. Two columns of steps, the lock service between them, the store underneath. Everything is sized
+   in --u, a unit taken from the well, so the board fits a phone well and fills a desk well. */
+
+.fn {
+  --u: min(3.9cqw, calc((100cqh - 6.5rem) / 26.5), 2rem);
+  /* The steps take what height is left: close together in a short well, apart in a tall one. */
+  --slot: clamp(calc(var(--u) * 1.7), calc((100cqh - 6.5rem - var(--u) * 13) / (var(--steps) + 1)), calc(var(--u) * 2.5));
+  --a: oklch(0.885 0.118 77);
+  --b: oklch(0.7 0.17 340);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto auto auto;
+  align-content: space-evenly;
+  justify-items: center;
+  padding: var(--u);
+}
+
+.fn__stage { display: grid; grid-template-columns: calc(var(--u) * 6.5) calc(var(--u) * 9.5) calc(var(--u) * 6.5); gap: calc(var(--u) * 0.5); align-items: start; }
+
+/* ---------- a worker: a face, and its steps on a rod ---------- */
+.fn__worker { position: relative; display: grid; gap: calc(var(--u) * 0.5); }
+.fn__head { display: flex; align-items: center; gap: calc(var(--u) * 0.5); block-size: calc(var(--u) * 2.8); padding-inline-start: calc(var(--u) * 0.2); }
+.fn__face { --d: calc(var(--u) * 2.4); transition: opacity 200ms linear, box-shadow 200ms linear; }
+/* The ring: this worker believes it holds the lock. */
+.fn__worker[data-believes] .fn__face { box-shadow: 0 0 0 calc(var(--u) * 0.16) var(--well), 0 0 0 calc(var(--u) * 0.32) var(--ink); }
+.fn__worker[data-paused] .fn__face { opacity: 0.4; }
+
+.fn__steps { position: relative; block-size: calc(var(--slot) * (var(--steps) + 1)); }
+.fn__steps::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: calc(var(--u) * 1.4 - 1.5px); inline-size: 3px; border-radius: 2px; background: var(--rod); }
+/* A step waits one slot down the rod and slides up to the others when it is run. */
+.fn__step {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: calc(var(--slot) * (var(--i) + var(--wait)));
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.55);
+  block-size: var(--slot);
+  transition: inset-block-start 420ms var(--clack);
+}
+.fn__step .bead { --d: calc(var(--u) * 1.6); --fill: var(--rod-2); margin-inline-start: calc(var(--u) * 0.6); font-size: calc(var(--d) * 0.58); transition: background-color 200ms linear; }
+.fn__step[data-next] .bead { --fill: var(--ink); }
+.fn__step .bead[data-state='hot'] { --fill: var(--hot); }
+.fn__name { font-size: max(0.75rem, calc(var(--u) * 0.8)); font-weight: 600; color: var(--ink-3); transition: color 200ms linear; }
+.fn__step[data-done] .fn__name { color: var(--ink-2); }
+.fn__step[data-next] .fn__name { color: var(--ink); font-weight: 820; --casl: 1; }
+.fn[data-mode='place'] .fn__step[data-next] .bead { --fill: var(--rod-2); }
+.fn[data-mode='place'] .fn__step[data-next] .fn__name { color: var(--ink-3); font-weight: 600; --casl: 0; }
+.fn__tap { position: absolute; inset: calc(var(--u) * -0.3); border-radius: 1rem; }
+
+.fn .bead[data-who='0'] { --fill: var(--a); }
+.fn .bead[data-who='1'] { --fill: var(--b); }
+
+/* ---------- the lock service ---------- */
+.fn__mid { display: grid; justify-items: center; align-content: start; gap: calc(var(--u) * 0.55); }
+.fn__mid > .t-label { block-size: calc(var(--u) * 1.2); display: grid; align-items: center; white-space: nowrap; }
+.fn__lockrow { display: flex; align-items: center; gap: calc(var(--u) * 0.5); }
+.fn__lock { --d: calc(var(--u) * 3); transition: background-color 200ms linear; }
+/* What is left of the lease. */
+.fn__ticks { display: flex; gap: calc(var(--u) * 0.3); block-size: calc(var(--u) * 0.9); }
+.fn__ticks i { inline-size: calc(var(--u) * 0.9); aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--rod); transition: background-color 200ms linear, scale 300ms var(--clack); }
+.fn__ticks i[data-on] { background: var(--ink); box-shadow: none; scale: 1.05; }
+.fn__mid .press { padding-inline: max(0.875rem, calc(var(--u) * 0.9)); margin-block-start: calc(var(--u) * 0.4); min-block-size: max(3rem, calc(var(--u) * 2.5)); border-radius: 99rem; font-size: max(1rem, calc(var(--u) * 0.9)); }
+.fn__mid .press + .press { margin-block-start: 0; }
+
+/* ---------- the check: a bead to put somewhere ---------- */
+.fn__tray { display: grid; justify-items: center; gap: calc(var(--u) * 0.3); margin-block-start: calc(var(--u) * 1.2); }
+.fn__check { --d: calc(var(--u) * 2.6); --fill: var(--ink); touch-action: none; cursor: grab; z-index: 2; transition: scale 160ms var(--clack); }
+.fn__check[data-drag] { scale: 1.14; z-index: 6; cursor: grabbing; }
+.fn__seat { --d: calc(var(--u) * 2.2); transition: scale 160ms var(--clack); }
+/* The touch target reaches past the ring. */
+button.fn__seat::before { content: ''; position: absolute; inset: calc(var(--u) * -0.6); border-radius: 50%; }
+.fn__seat[data-state='seat'] { color: var(--rod); }
+.fn__seat[data-on] { --fill: var(--ink); animation: fn-drop 340ms var(--clack); }
+.fn__seat[data-tried] { box-shadow: inset 0 0 0 2px var(--hot); }
+.fn__seat[data-tried][data-on] { box-shadow: 0 0 0 calc(var(--u) * 0.16) var(--well), 0 0 0 calc(var(--u) * 0.32) var(--hot); }
+@keyframes fn-drop { from { scale: 1.5; opacity: 0; } }
+
+/* ---------- what just happened ---------- */
+.fn__words { display: grid; justify-items: center; gap: calc(var(--u) * 0.2); max-inline-size: calc(var(--u) * 23); text-align: center; font-size: max(0.8125rem, calc(var(--u) * 0.85)); line-height: 1.3; }
+.fn__said { min-block-size: 2.6em; display: grid; place-items: center; text-wrap: balance; font-weight: 560; color: var(--ink-2); }
+.fn__said[data-hot] { color: var(--hot); font-weight: 760; }
+/* What the game's own search over every schedule found. */
+.fn__found { color: var(--ink); font-weight: 780; --casl: 1; animation: fn-drop 340ms var(--clack); }
+.fn[data-mode='holds'] .fn__words { min-block-size: 4.1em; align-content: start; }
+
+/* ---------- the store: a rod the writes land on ---------- */
+.fn__store { display: flex; align-items: center; gap: calc(var(--u) * 0.6); inline-size: calc(var(--u) * 23.5); }
+.fn__shelf { position: relative; flex: 1; display: flex; align-items: center; gap: calc(var(--u) * 0.4); block-size: calc(var(--u) * 2.8); padding-inline: calc(var(--u) * 0.6); }
+.fn__shelf::before { content: ''; position: absolute; inset-inline: 0; inset-block-start: 50%; block-size: 3px; translate: 0 -50%; border-radius: 2px; background: var(--rod); }
+.fn__write { --d: calc(var(--u) * 2.2); animation: fn-land 420ms var(--clack); }
+.fn__write[data-late] { box-shadow: 0 0 0 calc(var(--u) * 0.16) var(--well), 0 0 0 calc(var(--u) * 0.34) var(--hot); }
+/* A write the store turned away: a hollow bead, never part of the rod's count. */
+.fn__write[data-refused] { background: none; color: var(--hot); box-shadow: inset 0 0 0 calc(var(--u) * 0.18) var(--hot); }
+.fn__write[data-refused]::after { display: none; }
+@keyframes fn-land { from { translate: 0 -2.5rem; opacity: 0; } }
+.fn__seen { display: grid; justify-items: center; }
+.fn__seen .t-figure { font-size: calc(var(--u) * 1.5); }
+.fn__seen .t-label { white-space: nowrap; }
+
+/* Labels grow with the board on a wide well. */
+.fn .fn__stage .t-label, .fn .fn__store .t-label { font-size: max(0.8125rem, calc(var(--u) * 0.78)); }

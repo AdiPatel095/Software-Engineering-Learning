@@ -1,0 +1,22 @@
+{
+  // The browser build: web/src and the shared engine, compiled by tsc alone into dist/js as ES modules that the
+  // page loads as they are. Imports name their .ts/.tsx files; tsc rewrites them to .js.
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "rewriteRelativeImportExtensions": true,
+    "jsx": "react",
+    "jsxFactory": "createElement",
+    "jsxFragmentFactory": "Fragment",
+    "strict": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "skipLibCheck": true,
+    "rootDir": ".",
+    "outDir": "dist/js",
+    "types": []
+  },
+  "include": ["web/src", "engine"]
+}

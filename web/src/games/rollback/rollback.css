@@ -1,0 +1,85 @@
+/* Roll back. The figure on top; the store, the undo rows and the script in the middle; the presses below. */
+
+.rollback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  padding: 1rem;
+  outline: none;
+}
+.rollback > .readout { justify-self: center; }
+
+.rollback__stage {
+  min-block-size: 0;
+  display: grid;
+  align-content: safe center;
+  justify-items: center;
+  gap: 1rem;
+  overflow-y: auto;
+}
+
+/* ---------- the store: one column per key on a rod ---------- */
+.rollback__store { position: relative; display: flex; justify-content: center; gap: 0.5rem; inline-size: min(100%, 44rem); }
+.rollback__store::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(var(--bd) / 2);
+  block-size: 3px;
+  translate: 0 50%;
+  border-radius: 2px;
+  background: var(--rod);
+}
+.rollback__store { --bd: min(max(3rem, 7cqh), calc((100cqw - 2rem) / var(--n) - 0.5rem), 3.5rem); }
+.rollback__key {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  min-inline-size: 2.75rem;
+  border-radius: 1rem;
+}
+.rollback__key:disabled { cursor: default; }
+.rollback__bead { --d: var(--bd); transition: scale 160ms var(--clack), background-color 200ms linear; }
+.rollback__key:active .rollback__bead { scale: 0.9; }
+
+/* ---------- the undo rows ---------- */
+.rollback__undo { display: grid; gap: 0.5rem; justify-items: center; inline-size: min(100%, 44rem); }
+.rollback__undo:empty { display: none; }
+.rollback__row { display: grid; justify-items: center; gap: 0.25rem; }
+.rollback__saved { position: relative; display: flex; gap: 0.75rem; min-inline-size: 6rem; justify-content: center; }
+.rollback__saved:not(:empty)::before {
+  content: '';
+  position: absolute;
+  inset-inline: -0.5rem;
+  inset-block-start: 0.875rem;
+  block-size: 3px;
+  translate: 0 -50%;
+  border-radius: 2px;
+  background: var(--rod);
+}
+.rollback__keep { position: relative; display: grid; justify-items: center; gap: 0.125rem; animation: rollback-arrive 300ms var(--clack); }
+.rollback__keep .bead { font-size: 0.75rem; }
+.rollback__keep[data-gone] { visibility: hidden; }
+@keyframes rollback-arrive { from { translate: 0 -0.75rem; opacity: 0; } }
+
+/* ---------- the script ---------- */
+.rollback__script { display: grid; gap: 0.125rem; justify-items: start; min-inline-size: 12rem; }
+.rollback__cmd { color: var(--ink-3); padding: 0.125rem 0.5rem; }
+.rollback__cmd[data-current] { color: var(--ink); background: var(--lift); border-radius: 0.5rem; }
+.rollback__cmd[data-end='rollback'] { color: var(--hot); }
+.rollback__cmd[data-end='commit'] { color: var(--hue); }
+
+.rollback__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; min-block-size: 3rem; }
+
+/* A restored value on its way back to its key. */
+.rollback__flyer {
+  position: absolute;
+  translate: -50% -50%;
+  transition: left 300ms var(--clack), top 300ms var(--clack);
+  pointer-events: none;
+  z-index: 5;
+}
+.rollback__flyer .bead { transition: inline-size 300ms var(--clack), block-size 300ms var(--clack); }

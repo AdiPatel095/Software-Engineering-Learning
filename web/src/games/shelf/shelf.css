@@ -1,0 +1,64 @@
+/* Shelf. The line of requests runs off the right edge of the well, where the warehouse is; the shelf is a rod
+   of k seats under it. Sizes come from the well (cqw / cqh). */
+
+.sh {
+  --d: min(calc(4.6rem + 2.5cqw), calc((100cqw - 2rem) / var(--k) - 0.75rem), 14cqh);
+  --now: calc(var(--d) * 0.9);
+  --seen: min(2.25rem, calc((min(100cqw, 38rem) - 3rem - var(--now)) / 9));
+  --far: 0.625rem;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto auto auto;
+  align-content: space-evenly;
+  justify-items: center;
+  padding: 1rem;
+  outline: none;
+}
+
+/* ---------- the line of requests ---------- */
+.sh__queue { inline-size: min(100%, 38rem); display: grid; gap: 0.5rem; }
+.sh__line { position: relative; block-size: var(--now); }
+.sh__line::before { content: ''; position: absolute; inset-inline: calc(var(--now) / 2) -100cqw; inset-block-start: 50%; block-size: 3px; translate: 0 -50%; border-radius: 2px; background: var(--rod); }
+.sh__ask {
+  --d: var(--far);
+  position: absolute;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  /* The head of the line, then the requests in view, then the ones face down. */
+  inset-inline-start: calc(var(--now) + 0.75rem + (min(var(--j), var(--sees) + 1) - 1) * (var(--seen) + 0.25rem) + max(0, var(--j) - var(--sees) - 1) * (var(--far) + 0.3125rem));
+  transition: inset-inline-start 420ms var(--clack), inline-size 300ms var(--settle), block-size 300ms var(--settle), font-size 300ms var(--settle), background-color 200ms linear;
+}
+.sh__ask[data-pos='far']::after { display: none; }
+.sh__ask[data-pos='seen'] { --d: var(--seen); }
+.sh__ask[data-pos='now'] { --d: var(--now); inset-inline-start: 0; }
+
+/* ---------- the shelf ---------- */
+.sh__shelf { position: relative; display: grid; grid-template-columns: repeat(var(--k), 1fr); inline-size: min(100%, calc(var(--k) * (var(--d) + 1.75rem))); }
+.sh__shelf::before { content: ''; position: absolute; inset-inline: 0; inset-block-start: calc(var(--d) / 2); block-size: 3px; translate: 0 -50%; border-radius: 2px; background: var(--rod); }
+.sh__seat { display: grid; justify-items: center; }
+.sh__place { position: relative; inline-size: var(--d); block-size: var(--d); margin-block-end: 0.5rem; }
+.sh__place > * { position: absolute; inset: 0; --d: inherit; }
+.sh__free { border-radius: 50%; }
+.sh__bead { inline-size: 100%; block-size: 100%; animation: sh-land 460ms var(--clack) backwards; }
+.sh__bead[data-wanted] { box-shadow: 0 0 0 3px var(--well), 0 0 0 5px var(--ink); z-index: 2; }
+/* A bead that is asked for again answers. Two names for the same motion, so that it plays every time. */
+.sh__bead[data-hit='0'] { animation: sh-hit-a 380ms var(--clack); }
+.sh__bead[data-hit='1'] { animation: sh-hit-b 380ms var(--clack); }
+.sh__out { pointer-events: none; animation: sh-out 420ms var(--roll) forwards; }
+@keyframes sh-land { from { translate: var(--fx) var(--fy); } }
+@keyframes sh-hit-a { from { scale: 1.2; } }
+@keyframes sh-hit-b { from { scale: 1.2; } }
+@keyframes sh-out { to { translate: 0 3.5rem; opacity: 0; scale: 0.6; } }
+
+.sh__stat { display: flex; align-items: baseline; gap: 0.25rem; min-block-size: 1.375rem; }
+.sh__stat .t-figure { font-size: 1.0625rem; }
+
+/* ---------- what to do, and what it came to ---------- */
+.sh__act { display: grid; place-items: center; min-block-size: 3rem; text-align: center; }
+.sh__say { font-weight: 600; color: var(--ink-2); text-wrap: balance; max-inline-size: 22rem; }
+
+.sh__paid { display: grid; justify-items: center; gap: 0.625rem; }
+.sh__rules { display: flex; gap: 1.25rem; }
+.sh__rule { display: grid; justify-items: center; align-content: start; gap: 0.125rem; inline-size: 6.25rem; text-align: center; }
+.sh__rule .t-figure { font-size: 1.875rem; }

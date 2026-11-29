@@ -1,0 +1,65 @@
+/* A session of one way on one idea. The head, the rod and the body are the questions screen's (`.checks` in
+   play.css); this adds only what a session has that a question does not. */
+
+.learn { block-size: 100dvh; overflow-y: auto; overscroll-behavior: contain; }
+.learn[data-way='rebuild'] .checks { max-inline-size: 72rem; }
+
+.learn__name { flex: 1; min-inline-size: 0; }
+.learn__name h1, .learn__name p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* A bead for an answer partly had: it has moved across, in the second ink. */
+.checks__bead[data-state='part'] { inset-inline-start: calc(var(--i) * var(--step)); background: var(--ink-2); }
+
+.learn .checks__keys { flex-wrap: wrap; }
+.learn .field { inline-size: 100%; }
+.learn__answer { min-block-size: 7rem; }
+
+.learn__block { display: grid; gap: 0.375rem; max-inline-size: 64ch; }
+.learn__line { font-size: 1.0625rem; line-height: 1.45; font-weight: 650; text-wrap: pretty; }
+.learn__verdict { font-size: 1.3125rem; font-weight: 830; --casl: 1; color: var(--hue); }
+.learn__verdict[data-state='wrong'] { color: var(--hot); }
+
+/* A typed answer's grade: the waiting line, then the mark and the note. */
+.learn__grade { display: grid; gap: 0.375rem; align-content: start; max-inline-size: 64ch; min-block-size: 3rem; }
+.learn__wait { display: flex; align-items: center; gap: 1.25rem; min-block-size: 3rem; }
+.learn__wait .bead { animation: learn-wait 900ms var(--settle) infinite alternate; }
+@keyframes learn-wait { to { translate: 0.75rem 0; } }
+.learn__verdict[data-state='part'] { color: var(--ink-2); }
+
+/* ---------- rebuild: the code with places to fill, and the lines to fill them with ---------- */
+.learn__title { color: var(--ink-2); }
+.learn__task { display: grid; gap: 0.375rem; inline-size: 100%; max-inline-size: 64ch; margin: 0; }
+.learn__task > div { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); column-gap: 0.75rem; align-items: baseline; }
+.learn__task dt { color: var(--ink-2); }
+.learn__task dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.learn__code { inline-size: 100%; display: grid; gap: 0.125rem; padding: 0.75rem; border-radius: 1rem; background: var(--well); max-block-size: 40dvh; overflow-y: auto; }
+.learn__codeline { padding-inline-start: calc(var(--indent) * 0.5ch); white-space: pre-wrap; overflow-wrap: anywhere; min-block-size: 1.5rem; line-height: 1.5; }
+.learn__codeline[data-state='fixed'] { color: var(--ink-3); }
+.learn__codeline[data-state='placed'] { color: var(--ink); }
+.learn__codeline[data-state='open'] { border-radius: 0.75rem; box-shadow: inset 0 0 0 2px var(--rod); }
+.learn__codeline[data-state='next'] { border-radius: 0.75rem; box-shadow: inset 0 0 0 2px var(--ink); }
+
+/* A button takes its font settings from its parent (`font: inherit`), so the pool carries the code face. */
+.learn__pool { inline-size: 100%; display: grid; gap: 0.5rem; --mono: 1; --casl: 0; }
+.learn__pool .learn__row {
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: 0.375rem 1rem;
+  border-radius: 1.375rem;
+  background: var(--rod);
+  color: var(--ink);
+  text-align: start;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+  transition: scale 160ms var(--clack), background-color 160ms linear, color 160ms linear;
+}
+.learn__pool .learn__row:active { scale: 0.98; }
+.learn__pool .learn__row[data-state='no'] { background: var(--hot); color: var(--well); }
+
+@media (min-width: 900px) {
+  .learn[data-way='rebuild'] .checks__body:has(> .learn__code) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2rem; align-items: start; }
+  .learn[data-way='rebuild'] .checks__body:has(> .learn__code) > p { grid-column: 1 / -1; }
+  .learn[data-way='rebuild'] .checks__body:has(> .learn__code) > .learn__task { grid-column: 1 / -1; }
+  .learn__code { max-block-size: none; overflow-y: visible; }
+}

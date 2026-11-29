@@ -1,0 +1,49 @@
+/* Draw the line. A square plane; everything on it is placed in hundredths of its side. */
+
+.bd {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto auto auto;
+  align-content: space-evenly;
+  justify-items: center;
+  padding: 0.875rem 1rem;
+}
+
+.bd__plot {
+  position: relative;
+  inline-size: min(100cqw - 2.5rem, 100cqh - 18.5rem);
+  aspect-ratio: 1;
+  container-type: size;
+}
+.bd__lines { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+.bd__lines * { vector-effect: non-scaling-stroke; }
+.bd__line { stroke: var(--hue); stroke-width: 0.25rem; stroke-linecap: round; }
+/* Where the model gives between 20% and 80%. */
+.bd__band { fill: var(--rod); fill-opacity: 0.34; }
+
+.bd__point,
+.bd__side,
+.bd__grip {
+  position: absolute;
+  inset-inline-start: calc(var(--x) * 1%);
+  inset-block-start: calc(var(--y) * 1%);
+  translate: -50% -50%;
+}
+.bd__point { --d: clamp(0.625rem, 3.1cqw, 1.375rem); transition: background-color 140ms linear; }
+/* Which color each side of the line is called. */
+.bd__side { --d: clamp(0.625rem, 3.1cqw, 1.375rem); box-shadow: 0 0 0 2px var(--well), 0 0 0 4px var(--ink); pointer-events: none; z-index: 1; }
+
+.bd__grip { --d: clamp(1.5rem, 9cqw, 3.25rem); --fill: var(--hue); touch-action: none; cursor: grab; z-index: 2; }
+.bd__grip::before { content: ''; position: absolute; inset: -0.5rem; border-radius: 50%; }
+.bd__grip[data-kind='turn'] { --d: clamp(1.25rem, 7cqw, 2.625rem); }
+button.bd__grip:active { scale: 1.08; cursor: grabbing; }
+
+.bd__sharp { display: grid; gap: 0.125rem; inline-size: 100%; max-inline-size: 30rem; }
+.bd__sharpness { display: flex; justify-content: space-between; gap: 1rem; padding-inline: 0.5rem; }
+.bd__keys { display: flex; justify-content: center; gap: 0.5rem; }
+
+/* Once the run is over the controls leave, and the plane takes their room. */
+.bd[data-over] .bd__sharp,
+.bd[data-over] .bd__keys { display: none; }
+.bd[data-over] .bd__plot { inline-size: min(100cqw - 2.5rem, 100cqh - 8.5rem); }

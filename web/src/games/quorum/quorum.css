@@ -1,0 +1,56 @@
+/* Quorum. A rod of replicas; in the design levels two dials above it. Sizes come from the well (cqw / cqh). */
+
+.qm {
+  --d: min(4rem, calc((100cqw - 2rem) / var(--n) - 0.625rem), 13cqh);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: space-evenly;
+  justify-items: center;
+  padding: 0.875rem 1rem;
+}
+.qm > * { inline-size: min(100%, 34rem); }
+.qm--design { --d: min(3.25rem, calc((100cqw - 2rem) / var(--n) - 0.625rem), 9.5cqh); }
+.qm .readout .t-figure { font-size: clamp(1.875rem, min(13cqw, 9cqh), 3.75rem); }
+
+/* ---------- the replicas ---------- */
+.qm__set { display: grid; gap: 0.625rem; justify-items: center; text-align: center; }
+.qm__rod { position: relative; display: flex; justify-content: space-evenly; align-items: center; inline-size: 100%; min-block-size: calc(var(--d) + 0.75rem); }
+.qm__rod::before { content: ''; position: absolute; inset-inline: 0; inset-block-start: 50%; block-size: 3px; translate: 0 -50%; border-radius: 2px; background: var(--rod); }
+.qm__replica { --fill: var(--ink); font-size: calc(var(--d) * 0.3); transition: background-color 200ms linear, box-shadow 200ms linear, scale 160ms var(--clack); }
+/* Chosen for the read: it wears its turn. */
+.qm__replica[data-is='asked'] { box-shadow: 0 0 0 3px var(--well), 0 0 0 5px var(--ink); font-size: calc(var(--d) * 0.4); }
+.qm__replica[data-is='old'] { --fill: var(--rod); color: var(--ink-2); animation: qm-say 320ms var(--clack); }
+.qm__replica[data-is='new'] { --fill: var(--hue); animation: qm-say 320ms var(--clack); }
+/* Where the write was, when the read missed it. */
+.qm__replica[data-is='missed'] { background: var(--well); color: var(--hot); box-shadow: inset 0 0 0 3px var(--hot); animation: qm-say 320ms var(--clack); }
+.qm__replica[data-is='missed']::after { display: none; }
+.qm__replica[data-is='down'] { background: var(--well); box-shadow: inset 0 0 0 2px var(--hot); animation: none; }
+.qm__replica[data-is='down']::after { display: none; }
+/* Asked by the read in a trial. */
+.qm__replica[data-read] { box-shadow: 0 0 0 3px var(--well), 0 0 0 5px var(--ink); }
+@keyframes qm-say { from { scale: 1.2; } }
+
+.qm__says { min-block-size: 2.75rem; font-weight: 600; color: var(--ink-2); text-wrap: balance; max-inline-size: 22rem; }
+.qm__says[data-bad] { color: var(--hot); }
+
+/* ---------- a dial ---------- */
+.qm__dials { display: grid; gap: 0.25rem; }
+.qm__dial { display: grid; grid-template-columns: minmax(0, 1fr) 1.75rem; column-gap: 0.75rem; align-items: center; outline: none; border-radius: 0.75rem; }
+.qm__dial:focus-visible { box-shadow: 0 0 0 2px var(--ink); }
+.qm__dial > .t-label { grid-column: 1 / -1; }
+/* The pitch is read by the beads, so it is measured against this rod. */
+.qm__beads { --pitch: min(2.75rem, calc(100cqw / (var(--top) + 1.5))); container-type: inline-size; position: relative; block-size: min(2.75rem, 8cqh); min-block-size: 2.25rem; }
+.qm__beads::before { content: ''; position: absolute; inset-inline: 0; inset-block-start: 50%; block-size: 3px; translate: 0 -50%; border-radius: 2px; background: var(--rod); }
+.qm__knob { position: absolute; inset-block: 0; inline-size: var(--pitch); inset-inline-start: calc(100% - (var(--top) - var(--i)) * var(--pitch)); display: grid; place-items: center; touch-action: none; transition: inset-inline-start 420ms var(--clack); }
+.qm__knob[data-in] { inset-inline-start: calc(var(--i) * var(--pitch)); }
+.qm__knob .bead { --d: min(calc(var(--pitch) - 0.5rem), 7cqh); --fill: var(--rod-2); transition: background-color 200ms linear, scale 160ms var(--clack); }
+.qm__knob[data-in] .bead { --fill: var(--hue); }
+.qm__knob:active .bead { scale: 0.9; }
+.qm__value { font-size: 1.625rem; text-align: end; }
+
+/* ---------- what it costs, and what to press ---------- */
+.qm__sum { text-align: center; color: var(--ink-2); font-weight: 560; }
+.qm__sum .t-figure { color: var(--ink); font-size: 1.125rem; }
+.qm__sum .qm__total { font-size: 1.5rem; }
+.qm__keys { display: flex; justify-content: center; min-block-size: 3rem; }

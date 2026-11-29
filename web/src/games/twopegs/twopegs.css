@@ -1,0 +1,116 @@
+/* Two pegs. A rod of what comes next across the top, two pegs in the middle, a rod of seats along the bottom.
+   The stage is a size container: every length in it comes from its own width and height. */
+
+.tp {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 0.625rem;
+  padding: 0.875rem 1rem 1rem;
+  outline: none;
+}
+.tp[data-mode='brackets'] { grid-template-rows: auto minmax(0, 1fr); }
+/* Nothing served yet: the figure has no value to show. */
+.tp[data-idle] .readout .t-figure { color: var(--rod-2); }
+
+.tp__stage {
+  position: relative;
+  inline-size: min(100%, 34rem);
+  container-type: size;
+  /* The line's beads, the height of its strip and of the seats' strip, the pegs' beads, the seats. */
+  --ld: min(2rem, 7.4cqw);
+  --top: 3.5rem;
+  --bot: 2.75rem;
+  --bd: min(3.75rem, 15cqw, calc((100cqh - var(--top) - var(--bot) - 2rem) / (var(--cap) + 0.5)));
+  --od: min(1.75rem, calc((100cqw - 0.5rem) / var(--n) - 0.25rem));
+  --step: min(calc(var(--ld) * 1.6), calc((100cqw - 2.5 * var(--ld)) / 8));
+  /* Where the pegs stand: the pair is centered between the two strips. */
+  --base: calc(var(--top) + (100cqh - var(--top) - var(--bot) + (var(--cap) + 0.5) * var(--bd) - 1.5rem) / 2);
+  --ax: 28cqw;
+  --bx: 72cqw;
+}
+
+.tp__rod { position: absolute; inset-inline: 0; block-size: 3px; translate: 0 -50%; border-radius: 2px; background: var(--rod); }
+.tp__rod--line { inset-block-start: calc(var(--top) / 2); }
+.tp__rod--out { inset-block-start: calc(100cqh - var(--bot) / 2); }
+
+/* A seat for each bead that has to leave. */
+.tp__seat {
+  position: absolute;
+  inset-inline-start: calc(50cqw + (var(--k) - (var(--n) - 1) / 2) * (var(--od) + 0.25rem));
+  inset-block-start: calc(100cqh - var(--bot) / 2);
+  inline-size: var(--od);
+  block-size: var(--od);
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--well);
+  box-shadow: inset 0 0 0 2px var(--rod);
+}
+
+/* A peg: an upright rod on a foot. The whole column is the thing to tap. */
+.tp__peg {
+  position: absolute;
+  inset-inline-start: calc(var(--ax) - 20cqw);
+  inset-block-start: calc(var(--base) - (var(--cap) + 0.5) * var(--bd));
+  inline-size: 40cqw;
+  block-size: calc((var(--cap) + 0.5) * var(--bd) + 1.5rem);
+  border-radius: 1rem;
+}
+.tp__peg[data-peg='b'] { inset-inline-start: calc(var(--bx) - 20cqw); }
+.tp__peg::before,
+.tp__peg::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-end: 1.5rem;
+  translate: -50% 0;
+  border-radius: 2px;
+  background: var(--rod);
+  transition: background-color 160ms linear;
+}
+.tp__peg::before { inline-size: 3px; inset-block-start: 0; }
+.tp__peg::after { inline-size: calc(var(--bd) * 1.5); block-size: 3px; }
+.tp__peg:active::before,
+.tp__peg:active::after { background: var(--rod-2); }
+.tp__peg[data-no]::before,
+.tp__peg[data-no]::after { background: var(--hot); }
+.tp__peg .t-label { position: absolute; inset-inline: 0; inset-block-end: 0; text-align: center; }
+
+/* A bead, wherever it is. */
+.tp__bead {
+  position: absolute;
+  inset-inline-start: var(--x);
+  inset-block-start: var(--y);
+  translate: -50% -50%;
+  z-index: 1;
+  pointer-events: none;
+  transition: inset-inline-start 340ms var(--clack), inset-block-start 340ms var(--clack), inline-size 340ms var(--settle), block-size 340ms var(--settle), font-size 340ms var(--settle), opacity 180ms linear;
+}
+.tp__bead[data-at='line'] { --d: var(--ld); --x: calc(2 * var(--ld) + (var(--j) - 1) * var(--step)); --y: calc(var(--top) / 2); }
+.tp__bead[data-at='line'][data-head] { --d: calc(var(--ld) * 1.35); --x: calc(var(--ld) * 0.7); }
+.tp__bead[data-far] { opacity: 0; }
+.tp__bead[data-at='a'],
+.tp__bead[data-at='b'] { --d: var(--bd); --x: var(--ax); --y: calc(var(--base) - (var(--h) + 0.5) * var(--bd)); }
+.tp__bead[data-at='b'] { --x: var(--bx); }
+.tp__bead[data-at='out'] { --d: var(--od); --x: calc(50cqw + (var(--k) - (var(--n) - 1) / 2) * (var(--od) + 0.25rem)); --y: calc(100cqh - var(--bot) / 2); }
+.tp[data-mode='brackets'] .tp__bead { font-size: calc(var(--d) * 0.5); }
+
+/* A request in the line: a ring in the color of the bead it wants. */
+.tp .tp__want { background: var(--well); box-shadow: inset 0 0 0 max(2px, calc(var(--d) * 0.08)) var(--fill); color: var(--fill); }
+.tp .tp__want::after { display: none; }
+
+/* Refused: the bead a peg would not give. */
+.tp .tp__bead[data-no] { --fill: var(--hot); animation: tp-no 380ms var(--settle); }
+@keyframes tp-no {
+  30% { translate: calc(-50% - 0.375rem) -50%; }
+  65% { translate: calc(-50% + 0.25rem) -50%; }
+}
+
+/* How many more are in the line than are drawn. It closes the rod's end. */
+.tp__more { position: absolute; inset-inline-end: 0; inset-block-start: calc(var(--top) / 2); translate: 0 -50%; min-inline-size: calc(100cqw - 2 * var(--ld) - 7.5 * var(--step)); padding-inline-start: 0.375rem; background: var(--well); }
+
+.tp__keys .press { min-inline-size: 11.5rem; }
+.tp__keys .press[data-done] { visibility: hidden; }
+.tp[data-mode='brackets'] .tp__bead[data-at='out'] { font-size: calc(var(--d) * 0.42); letter-spacing: -0.04em; }

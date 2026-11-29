@@ -1,0 +1,86 @@
+/* Lossy line. The far end's rod on top, your tray at the bottom, the line standing between them: one frame.
+   Sizes come from the well the board sits in (cqw). */
+
+.lo {
+  --cell: min(5rem, calc((100cqw - 1.5rem) / var(--n)));
+  --seat: max(var(--cell), 2.75rem);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto;
+  align-content: space-evenly;
+  justify-items: center;
+  padding: 0.75rem 0.75rem 0.5rem;
+  outline: none;
+}
+.lo .bead { --d: calc(var(--cell) - 0.3125rem); }
+
+.lo__field {
+  display: grid;
+  grid-template-rows: auto auto clamp(6.5rem, 100cqh - 19.5rem, 19rem) auto auto;
+  justify-items: center;
+  inline-size: calc(var(--cell) * var(--n));
+}
+
+/* A rod of eight seats. */
+.lo__rod { position: relative; display: flex; }
+.lo__rod::before { content: ''; position: absolute; inset-inline: -0.25rem; inset-block-start: 50%; block-size: 3px; translate: 0 -50%; border-radius: 2px; background: var(--rod); }
+.lo__cell { position: relative; display: grid; place-items: center; inline-size: var(--cell); block-size: var(--seat); }
+.lo__cell .bead[data-state='seat'] { background: var(--well); }
+/* A seat with nothing to hold: acknowledged and forgotten, not spoken yet, or passed over by the call. */
+.lo__gap { inline-size: 0.5rem; block-size: 0.5rem; border-radius: 50%; background: var(--rod-2); }
+button.lo__cell { transition: scale 160ms var(--clack); }
+button.lo__cell:active { scale: 0.9; }
+.lo__fresh { animation: lo-pop 300ms var(--clack) backwards; }
+@keyframes lo-pop { from { scale: 0.3; } }
+
+/* What the far end says, and how many times it has said it again. */
+.lo__said .t-label { flex: none; white-space: nowrap; }
+.lo__said { display: flex; align-items: center; gap: 0.5rem; inline-size: 100%; min-block-size: 2rem; padding-inline: 0.25rem; }
+.lo__words { font-size: 1.0625rem; font-weight: 700; --casl: 1; white-space: nowrap; }
+.lo__again { display: inline-flex; gap: 0.25rem; }
+.lo__again i { inline-size: 0.5rem; block-size: 0.5rem; border-radius: 50%; background: var(--ink); animation: lo-pop 260ms var(--clack) backwards; }
+/* A copy of a bead the far end had already: said beside the line, where the copy went. */
+.lo__waste { position: absolute; inset-block-start: 0.375rem; inset-inline-end: 0.25rem; font-size: 0.875rem; font-weight: 700; color: var(--hot); white-space: nowrap; animation: lo-pop 300ms var(--clack) 300ms backwards; }
+
+/* A bead the far end has: it lands in its seat, one after another when several come through together. */
+.lo__in { animation: lo-land 420ms var(--clack) backwards; animation-delay: calc(300ms + var(--j) * 90ms); }
+@keyframes lo-land { from { translate: 0 1.25rem; scale: 0.3; opacity: 0; } }
+
+/* Call: where the far end has got to. Seats behind it are closed. */
+.lo__now {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: calc(var(--cell) * (var(--q) - 0.5));
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.125rem;
+  z-index: 2;
+  opacity: 0;
+  transition: inset-inline-start 380ms var(--clack), opacity 200ms linear;
+}
+.lo__now::before { content: ''; inline-size: calc(var(--cell) * 0.5); block-size: 4px; border-radius: 2px; background: var(--ink); }
+.lo__now[data-on] { opacity: 1; }
+
+/* The line runs from the middle of your rod to the middle of the far one. A bead rides it for two turns,
+   then goes out of sight at the far end. */
+.lo__line { position: relative; inline-size: 100%; block-size: 100%; }
+.lo__line::before { content: ''; position: absolute; inset-block: calc(var(--seat) * -0.5); inset-inline-start: 50%; inline-size: 3px; translate: -50% 0; border-radius: 2px; background: var(--rod); }
+.lo__stop { position: absolute; inset-inline-start: 50%; inset-block-start: calc(100% * (2 - var(--at)) / 3); inline-size: 0.5rem; block-size: 0.5rem; translate: -50% -50%; border-radius: 50%; background: var(--rod-2); }
+.lo__flight {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: calc(100% * (2 - var(--at)) / 3);
+  translate: -50% -50%;
+  z-index: 1;
+  transition: inset-block-start 400ms var(--clack), opacity 160ms linear 220ms, scale 400ms linear;
+  animation: lo-rise 400ms var(--clack) backwards;
+}
+.lo__flight[data-left] { opacity: 0; scale: 0.6; }
+/* It leaves from its own seat in the tray. */
+@keyframes lo-rise { from { inset-block-start: calc(100% + var(--seat) * 0.5); inset-inline-start: calc(50% + var(--from) * var(--cell)); } }
+
+.lo__foot { display: flex; align-items: center; justify-content: space-between; inline-size: 100%; min-block-size: 2.75rem; padding-inline: 0.25rem; }
+.lo .lo__foot .lo__wait { min-block-size: 2.75rem; transition: opacity 200ms linear, scale 160ms var(--clack); }
+.lo__wait[data-off] { opacity: 0; }

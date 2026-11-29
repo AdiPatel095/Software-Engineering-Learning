@@ -1,0 +1,100 @@
+/* Recouple. The board measures its stage and places every piece; these are what the pieces look like. */
+
+.rc {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1rem 1rem;
+}
+.rc--loop { grid-template-rows: auto minmax(0, 1fr) auto; }
+.rc__stage { position: relative; inline-size: min(100%, 44rem); min-block-size: 0; }
+
+/* The train as it should end up: small beads on a rod. */
+.rc__wanted { position: absolute; inset-inline: 0; translate: 0 -50%; display: flex; align-items: center; justify-content: center; gap: 0.625rem; }
+.rc__row { position: relative; display: flex; gap: 0.1875rem; padding-inline: 0.375rem; }
+.rc__row::before { content: ''; position: absolute; inset-inline: 0; inset-block-start: 50%; block-size: 3px; translate: 0 -50%; border-radius: 2px; background: var(--rod); }
+.rc__row .bead { --d: inherit; inline-size: var(--d); block-size: var(--d); font-style: normal; }
+
+/* Couplings. */
+.rc__links { position: absolute; inset: 0; overflow: visible; }
+.rc__links path { fill: none; stroke: var(--rod-2); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; transition: stroke 200ms linear, fill 200ms linear, opacity 300ms linear; }
+.rc__links .rc__post { stroke: var(--rod); }
+.rc__links .rc__tip { fill: var(--rod-2); }
+.rc__link { animation: rc-link 260ms linear; }
+@keyframes rc-link { from { opacity: 0; } }
+.rc__link[data-look='done'] path { stroke: var(--hue); }
+.rc__link[data-look='done'] .rc__tip { fill: var(--hue); }
+.rc__link[data-look='held'] path { stroke: var(--ink); }
+.rc__link[data-look='held'] .rc__tip { fill: var(--ink); }
+.rc__link[data-look='gone'] path { opacity: 0; }
+
+/* A bead in its seat. */
+.rc .rc__bead {
+  position: absolute;
+  translate: -50% -50%;
+  z-index: 1;
+  transition: scale 160ms var(--clack), opacity 200ms linear, translate 900ms var(--roll);
+}
+/* The touch target is never smaller than a finger. */
+.rc button.rc__bead::before { content: ''; position: absolute; inset: min(0px, calc((var(--d) - 2.75rem) / 2)); border-radius: 50%; }
+.rc .rc__bead[data-off] { opacity: 0.38; }
+.rc .rc__bead[data-held] { z-index: 3; }
+/* Nothing holds it any more. */
+.rc .rc__bead[data-adrift] { translate: -50% 3.5rem; opacity: 0; }
+
+/* A hand: a small bone marker with its letter. A runner is the same piece. */
+.rc__hand {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  translate: -50% -50%;
+  z-index: 2;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--well);
+  font-size: 0.9375rem;
+  font-weight: 880;
+  line-height: 1;
+  --casl: 1;
+  transition: left 300ms var(--clack), top 300ms var(--clack), scale 160ms var(--clack), opacity 300ms linear, translate 900ms var(--roll);
+}
+button.rc__hand::before { content: ''; position: absolute; inset: -0.375rem; border-radius: 50%; }
+button.rc__hand:active { scale: 0.9; }
+.rc__hand[data-held] { scale: 1.12; box-shadow: 0 0 0 3px var(--well), 0 0 0 5px var(--hue); }
+.rc__hand[data-adrift] { translate: -50% 3rem; opacity: 0; }
+.rc__hand[data-runner='fast'] { background: var(--hue); }
+.rc__hand[data-off] { opacity: 0; }
+/* Where a hand rests when it is on no bead: a stop on the tray. */
+.rc__rest { position: absolute; inline-size: 0.625rem; block-size: 0.625rem; translate: -50% -50%; border-radius: 50%; background: var(--rod); }
+
+/* What a coupling can be pointed at when it should lead nowhere. */
+.rc__nothing {
+  position: absolute;
+  translate: 0 -50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2.75rem;
+  padding-inline: 0.25rem 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-3);
+  transition: color 160ms linear;
+}
+/* Drawn the way a coupling to nothing is drawn: a stub with a bar across its end. */
+.rc__nothing i { position: relative; inline-size: 1.25rem; block-size: 1.5rem; color: var(--rod-2); transition: color 160ms linear; }
+.rc__nothing i::before,
+.rc__nothing i::after { content: ''; position: absolute; border-radius: 2px; background: currentColor; }
+.rc__nothing i::before { inset-inline: 0; inset-block-start: 0; block-size: 3px; }
+.rc__nothing i::after { inset-block: 0; inset-inline-start: 50%; inline-size: 3px; translate: -50% 0; }
+.rc__nothing[data-on],
+.rc__nothing[data-on] i { color: var(--ink); }
+
+.rc__keys { display: flex; justify-content: center; gap: 0.5rem; }
+.rc__keys .press { padding-inline: 1.125rem; }
+.rc__keys .press[data-no] { box-shadow: inset 0 0 0 2px var(--hot); color: var(--hot); }

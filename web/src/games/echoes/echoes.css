@@ -1,0 +1,98 @@
+/* Echoes. The board places the tree's beads in px (it fits the tree to the well); the notebook sizes itself
+   from the well (cqw / cqh). */
+
+/* How far a bead's parent is from it: the stem between them follows while the tree closes up. */
+@property --ec-px { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --ec-py { syntax: '<length>'; inherits: true; initial-value: 0px; }
+
+.ec {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: 0.375rem;
+  padding: 1rem 0.75rem 0.875rem;
+  outline: none;
+}
+.ec__tree { position: relative; min-block-size: 0; isolation: isolate; }
+
+/* A question is a ring; its answer fills it. The color is the question's, so echoes look alike. */
+.ec .ec__node {
+  --ramp: oklch(calc(0.93 - 0.29 * var(--t)) calc(0.105 + 0.085 * var(--t)) calc(100 - 150 * var(--t)));
+  --ring: var(--ink);
+  position: absolute;
+  margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
+  font-size: calc(var(--d) * var(--fs, 0.5));
+  background: var(--well);
+  color: var(--ring);
+  box-shadow: inset 0 0 0 max(2px, calc(var(--d) * 0.06)) var(--ring);
+  transition:
+    left 340ms var(--settle), top 340ms var(--settle), --ec-px 340ms var(--settle), --ec-py 340ms var(--settle),
+    inline-size 340ms var(--settle), block-size 340ms var(--settle), margin 340ms var(--settle), font-size 340ms var(--settle),
+    background-color 220ms linear, color 220ms linear, box-shadow 220ms linear;
+  animation: ec-grow 380ms var(--clack) backwards;
+}
+.ec button.ec__node:active { scale: none; }
+/* A new question slides out from the one that was split. */
+@keyframes ec-grow { from { left: var(--ec-fx); top: var(--ec-fy); --ec-px: 0px; --ec-py: 0px; } }
+
+/* The stem up to the bead it came from. It lies under every bead. */
+.ec .ec__node::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-inline-start: 50%;
+  inset-block-start: 50%;
+  inline-size: hypot(var(--ec-px), var(--ec-py));
+  block-size: 3px;
+  margin-block-start: -1.5px;
+  transform-origin: 0 50%;
+  rotate: atan2(var(--ec-py), var(--ec-px));
+  border-radius: 2px;
+  background: var(--rod);
+  pointer-events: none;
+}
+.ec .ec__node:not([data-s='done'])::after { display: none; }
+
+.ec .ec__node[data-s='wait'] { --ring: var(--rod-2); color: var(--ink-3); }
+.ec .ec__node[data-s='free'] { --ring: var(--ramp); }
+.ec .ec__node[data-s='done'] { --fill: var(--ramp); background: var(--ramp); color: var(--well); box-shadow: none; }
+.ec [data-echo] { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.ec__status { text-align: center; }
+
+/* ---------- the notebook: a rod with a seat for every question ---------- */
+.ec__book { display: grid; justify-items: center; gap: 0.125rem; }
+.ec__seats { --d: min(2.75rem, calc((100cqw - 2rem) / var(--n) - 0.25rem)); position: relative; display: flex; gap: 0.25rem; }
+.ec__seats::before, .ec__cell::before {
+  content: '';
+  position: absolute;
+  inset-inline: -0.5rem;
+  inset-block-start: calc(var(--d) / 2);
+  block-size: 3px;
+  translate: 0 -50%;
+  border-radius: 2px;
+  background: var(--rod);
+}
+.ec__seat { position: relative; display: grid; justify-items: center; gap: 0.125rem; }
+.ec .ec__entry { --d: inherit; inline-size: var(--d); block-size: var(--d); font-size: calc(var(--d) * var(--fs, 0.5)); transition: background-color 220ms linear, box-shadow 220ms linear; }
+.ec .ec__entry[data-state='seat'] { background: var(--well); }
+.ec .ec__entry:not([data-state='seat']) { animation: ec-land 380ms var(--clack) backwards; }
+@keyframes ec-land { from { scale: 0.4; } }
+
+/* ---------- the last level: the notebook alone, three rods of seven ---------- */
+.ec--table { grid-template-rows: auto minmax(0, 1fr); }
+.ec__table {
+  --d: min(4.5rem, calc((100cqw - 2rem) / 7 - 0.5rem), calc((100cqh - 9rem) / 3 - 2.25rem));
+  display: grid;
+  grid-template-columns: repeat(7, auto);
+  justify-content: center;
+  align-content: center;
+  row-gap: 1rem;
+}
+.ec__cell { position: relative; display: grid; justify-items: center; gap: 0.125rem; padding-inline: 0.25rem; }
+.ec__cell::before { inset-inline: 0; }
+.ec__cell:nth-child(7n + 1)::before { inset-inline-start: -0.5rem; }
+.ec__cell:nth-child(7n)::before { inset-inline-end: -0.5rem; }
+.ec .ec__entry[data-next] { box-shadow: inset 0 0 0 2px var(--ink); }
+.ec__cell:active .ec__entry { scale: 0.92; }

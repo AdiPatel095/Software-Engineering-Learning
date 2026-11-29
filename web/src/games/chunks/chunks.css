@@ -1,0 +1,88 @@
+/* Chunks. The device's rod of blocks over the server's rod; level 5, three versions of one file. */
+
+.chunks {
+  --d: min(max(3rem, 7cqh), calc((100cqw - 2rem) / 8 - 0.25rem));
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  padding: 1rem;
+  outline: none;
+}
+
+.chunks__head { display: grid; justify-items: center; gap: 0.25rem; }
+.chunks__status { min-block-size: 1.25rem; text-align: center; }
+
+.chunks__stage {
+  min-block-size: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  overflow-y: auto;
+}
+
+/* ---------- the two rods ---------- */
+
+.chunks__rods { display: grid; gap: 1rem; inline-size: fit-content; max-inline-size: 100%; }
+.chunks__line { display: grid; gap: 0.25rem; }
+.chunks__name { justify-self: start; }
+.chunks__rod { position: relative; display: flex; justify-content: center; gap: 0.25rem; }
+.chunks__rod::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  block-size: 3px;
+  translate: 0 -50%;
+  border-radius: 2px;
+  background: var(--rod);
+}
+.chunks__rod .bead { --d: inherit; }
+.chunks__copy[data-state='seat'] { background: var(--well); }
+/* A tap reaches the whole pitch of the block, past the bead's edge. */
+button.chunks__block::before { content: ''; position: absolute; inset: -0.125rem; border-radius: 50%; }
+/* An uploaded block arrives on the server's rod. */
+.chunks__copy--up { animation: chunks-arrive 300ms var(--clack); }
+@keyframes chunks-arrive { from { translate: 0 calc(-1 * (var(--d) + 1.25rem)); } }
+
+/* ---------- a choice: the base's long bead ---------- */
+
+.chunks__row {
+  min-block-size: 2.75rem;
+  padding: 0.375rem 1rem;
+  border-radius: 1.375rem;
+  background: var(--rod);
+  color: var(--ink);
+  font-weight: 650;
+  text-align: center;
+  line-height: 1.3;
+  transition: background-color 160ms linear, color 160ms linear, scale 160ms var(--clack);
+}
+.chunks__row:active { scale: 0.96; }
+.chunks__row[data-on] { background: var(--ink); color: var(--well); }
+.chunks__row[data-result='right'] { background: var(--hue); color: var(--well); }
+.chunks__row[data-result='wrong'] { background: var(--hot); color: var(--well); }
+.chunks__row[disabled] { cursor: default; }
+.chunks__row[disabled]:not([data-on]):not([data-result]) { opacity: 0.4; }
+
+.chunks__cuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; inline-size: min(100%, 26rem); }
+
+/* ---------- level 5 ---------- */
+
+.chunks__versions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; inline-size: min(100%, 26rem); }
+.chunks__device { display: grid; justify-items: center; gap: 0.25rem; text-align: center; }
+.chunks__device--server { grid-column: 1 / -1; }
+
+/* ---------- actions ---------- */
+
+.chunks__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; min-block-size: 3rem; }
+.chunks__actions--stack { display: grid; justify-self: center; inline-size: min(100%, 22rem); }
+.chunks .press[data-refused] { background: var(--hot); color: var(--well); }
+
+@container (max-height: 30rem) {
+  .chunks { gap: 0.5rem; padding-block: 0.75rem; }
+  .chunks .readout .t-figure { font-size: 2rem; }
+  .chunks__rods { gap: 0.5rem; }
+}

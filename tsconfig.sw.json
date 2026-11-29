@@ -1,0 +1,14 @@
+{
+  // The service worker on its own: no DOM, compiled into dist/sw-body.js, which build.rs turns into dist/sw.js.
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM"],
+    "module": "ESNext",
+    "strict": true,
+    "skipLibCheck": true,
+    "rootDir": "web/sw",
+    "outDir": "dist/sw",
+    "types": []
+  },
+  "include": ["web/sw"]
+}

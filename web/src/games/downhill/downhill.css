@@ -1,0 +1,58 @@
+/* Downhill in fog. The plot fills what the figure and the controls leave; the rod along its foot is the
+   line the bead's place is measured on. */
+
+.dh {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: 0.875rem;
+  padding: 1rem 1.25rem;
+  outline: none;
+}
+
+.dh__plot { position: relative; margin-block-end: 0.625rem; container-type: size; }
+.dh__lines { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
+.dh__lines * { vector-effect: non-scaling-stroke; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+/* The whole curve, shown when the run is over. */
+.dh__whole { stroke: var(--rod); stroke-width: 0.1875rem; opacity: 0; transition: opacity 600ms linear 300ms; }
+.dh__whole[data-on] { opacity: 1; }
+/* The hops the bead has made, and the ground it has stood on. */
+.dh__hops { stroke: var(--rod); stroke-width: 0.125rem; stroke-dasharray: 1 6; }
+.dh__seen { stroke: var(--rod-2); stroke-width: 0.25rem; animation: dh-seen 300ms linear 320ms backwards; }
+@keyframes dh-seen { from { opacity: 0; } }
+
+.dh__ground { position: absolute; inset-inline: -0.75rem; inset-block-end: 0; block-size: 3px; translate: 0 50%; border-radius: 2px; background: var(--rod); }
+.dh__seat,
+.dh__landing {
+  position: absolute;
+  inset-inline-start: calc(var(--x) * 1%);
+  inset-block-end: 0;
+  translate: -50% 50%;
+}
+/* Where the next step would land. */
+.dh__landing { --d: 0.875rem; background: var(--well); box-shadow: inset 0 0 0 2px var(--ink); transition: inset-inline-start 260ms var(--settle); pointer-events: none; }
+/* A place to start again from. */
+.dh__seat { --d: 1.625rem; background: var(--well); box-shadow: inset 0 0 0 2px var(--rod-2); }
+.dh__seat::before { content: ''; position: absolute; inset: -0.5625rem; border-radius: 50%; }
+.dh__seat[data-here] { box-shadow: inset 0 0 0 2px var(--rod); }
+
+/* The bead, the slope it is told and the line down to its place on the rod: they travel as one. */
+.dh__at {
+  position: absolute;
+  inset-inline-start: calc(var(--x) * 1%);
+  inset-block-start: calc(var(--y) * 1%);
+  transition: inset-inline-start 420ms var(--clack), inset-block-start 420ms var(--clack);
+}
+.dh__bead { --d: clamp(1.75rem, 5cqw, 2.5rem); --fill: var(--hue); position: absolute; translate: -50% -50%; }
+.dh__slope { position: absolute; inline-size: clamp(4.5rem, 24cqw, 7rem); block-size: 0.1875rem; translate: -50% -50%; border-radius: 2px; background: var(--ink); transition: rotate 420ms var(--settle); }
+.dh__drop { position: absolute; inset-block-start: 0; inline-size: 2px; block-size: calc((100 - var(--y)) * 1cqh); translate: -50% 0; background: var(--rod); transition: block-size 420ms var(--clack); }
+
+.dh__rate { display: grid; gap: 0.125rem; inline-size: 100%; max-inline-size: 34rem; justify-self: center; }
+.dh__rate > .t-label { text-align: center; }
+.dh__keys { display: flex; justify-content: center; }
+
+/* Once the run is over the controls leave, and the curve takes their room. */
+.dh[data-over] .dh__rate,
+.dh[data-over] .dh__keys { display: none; }
+.dh[data-over] { grid-template-rows: auto minmax(0, 1fr); }
